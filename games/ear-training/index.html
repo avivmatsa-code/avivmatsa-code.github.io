@@ -126,11 +126,13 @@
     progress { display: block; width: 100%; height: 6px; margin-top: 10px; accent-color: var(--accent); }
     .levels { margin-top: 10px; }
     .levels .button { min-height: 36px; }
-    .number-choice { display: block; max-width: 16rem; margin-top: 10px; }
+    .number-choice { display: block; inline-size: max-content; max-inline-size: 100%; margin-top: 10px; }
+    .number-choice select { inline-size: auto; min-inline-size: 7rem; max-inline-size: 100%; }
     .level-detail { margin-top: 8px; }
     .actions { margin: 12px 0 8px; }
     .feedback { font-weight: 700; min-height: 1.5em; margin-block: 7px 10px; color: var(--muted); line-height: 1.45; }
     .feedback:empty { display: none; }
+    .audio-notice { margin-block: 4px 8px; font-size: .85rem; color: var(--bad); }
     .feedback[data-kind="good"] { color: var(--good); }
     .feedback[data-kind="bad"] { color: var(--bad); }
     .piano {
@@ -296,6 +298,7 @@
         <button class="button" id="game-menu" data-copy="gameMenu" hidden>Game menu</button>
       </div>
       <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+      <p class="audio-notice" id="audio-notice" role="status" hidden></p>
       <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
         <h3 id="summary-title" data-copy="summary" tabindex="-1">Game summary</h3>
         <p class="hint" id="summary-context"></p>
@@ -324,6 +327,7 @@
     <label><span data-copy="keyLabels">Key labels</span><select id="key-labels"><option value="none" data-copy="blankKeys">Blank keys</option><option value="he" data-copy="heKeys">Hebrew note names</option><option value="en" data-copy="enKeys">English note names</option></select></label>
     <label><span data-copy="instrument">Instrument</span><select id="instrument"><option value="acoustic" data-copy="acoustic">Acoustic piano</option><option value="electric" data-copy="electric">Electric piano</option><option value="organ" data-copy="organ">Organ</option></select></label>
     <button class="button" id="preview-instrument" data-copy="preview">♪ Play sample</button>
+    <button class="button" id="reset-audio" data-copy="resetAudio">Reset and test audio</button>
     <p class="hint" id="instrument-hint" role="status"></p>
     <label><span data-copy="volume">Volume</span><input id="volume" type="range" min="10" max="100" value="75"></label>
     <form method="dialog"><button class="button" data-copy="close">Close</button></form>
@@ -391,6 +395,8 @@
       keyLabels: ['Key labels', 'כיתוב על הקלידים'], blankKeys: ['Blank keys', 'מקלדת חלקה'], enKeys: ['English note names', 'שמות באנגלית'], heKeys: ['Hebrew note names', 'שמות בעברית'],
       instrument: ['Instrument', 'כלי נגינה'], acoustic: ['Acoustic piano', 'פסנתר אקוסטי'], electric: ['Electric piano', 'פסנתר חשמלי'], organ: ['Organ', 'אורגן'],
       preview: ['♪ Play sample', '♪ השמעת דוגמה'], volume: ['Volume', 'עוצמת שמע'], close: ['Close', 'סגירה'],
+      resetAudio: ['Reset and test audio', 'איפוס ובדיקת שמע'],
+      audioInterrupted: ['Audio was interrupted. Tap Replay or a key to resume it.', 'השמע הושהה. לחצו על השמעה חוזרת או על קליד כדי לחדש אותו.'],
       nextInstrument: ['The new instrument starts with the next game. You can preview it now.', 'הבחירה תחול במשחקון הבא. אפשר להאזין לדוגמה כעת.'],
       loadingPreview: ['Loading sample…', 'טוען דוגמה…'], previewFailed: ['Could not load the sample. Try again.', 'טעינת הדוגמה נכשלה. נסו שוב.'],
       creditIntro: ['A personal ear-training project by', 'יישומון אישי לפיתוח שמיעה מוזיקלית מאת'], creditAI: ['with AI assistance.', 'בסיוע בינה מלאכותית.'],
@@ -449,6 +455,8 @@
     let audio;
     let master;
     let voices = [];
+    let audioInterrupted = false;
+    let soundRequest = 0;
     let previewRequest = 0;
 
     function readPreference(key, fallback) {
@@ -465,22 +473,46 @@
       if (master) master.gain.value = Number($('volume').value) / 100 * 0.72;
     }
 
-    async function prepareAudio(instrument) {
-      if (!audio) {
+    function ensureAudio() {
+      if (!audio || audio.state === 'closed') {
+        voices = [];
         const Audio = window.AudioContext || window.webkitAudioContext;
         audio = new Audio();
         master = audio.createGain();
         master.connect(audio.destination);
         setVolume();
+        const context = audio;
+        context.addEventListener('statechange', () => {
+          if (audio === context && context.state !== 'running' && state.phase === 'question') setAudioNotice(true);
+        });
       }
-      const resume = audio.resume();
+      return audio;
+    }
+
+    async function resumeAudio(context) {
+      if (context.state === 'running') return;
+      let timer;
+      try {
+        await Promise.race([
+          context.resume(),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Audio resume timed out')), 1800); })
+        ]);
+        if (context.state !== 'running') throw new Error('Audio is still paused');
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function prepareAudio(instrument) {
+      const context = ensureAudio();
+      const resume = resumeAudio(context);
       if (!sampleBanks.has(instrument)) {
         const { directory, source, samples } = instruments[instrument];
         const base = location.protocol === 'file:' ? source : `./audio/${directory}`;
         const bank = Promise.all(samples.map(async ([pitch, file]) => {
           const response = await fetch(`${base}${file}.mp3`);
           if (!response.ok) throw new Error(`Instrument sample unavailable: ${file}`);
-          return [pitch, await audio.decodeAudioData(await response.arrayBuffer())];
+          return [pitch, await context.decodeAudioData(await response.arrayBuffer())];
         })).catch(error => {
           sampleBanks.delete(instrument);
           throw error;
@@ -492,7 +524,10 @@
     }
 
     function stopVoices() {
-      if (!audio) return;
+      if (!audio || audio.state === 'closed') {
+        voices = [];
+        return;
+      }
       const now = audio.currentTime;
       for (const { source, gain } of voices) {
         gain.gain.cancelScheduledValues(now);
@@ -502,7 +537,49 @@
       voices = [];
     }
 
+    function haltSound() {
+      soundRequest++;
+      stopVoices();
+    }
+
+    function setAudioNotice(interrupted) {
+      audioInterrupted = interrupted;
+      renderAudioNotice();
+    }
+
+    function renderAudioNotice() {
+      const notice = $('audio-notice');
+      notice.hidden = !audioInterrupted || state.phase !== 'question';
+      notice.textContent = t('audioInterrupted');
+    }
+
+    function wakeAudio() {
+      const context = audio;
+      if (document.hidden || !context || context.state === 'closed' || context.state === 'running') return;
+      resumeAudio(context).catch(() => {
+        if (audio === context) setAudioNotice(true);
+      });
+    }
+
     function sound(samples, pitches, duration) {
+      const request = ++soundRequest;
+      if (document.hidden) {
+        setAudioNotice(true);
+        return;
+      }
+      const context = ensureAudio();
+      const playing = () => {
+        if (request !== soundRequest || audio !== context || document.hidden) return;
+        setAudioNotice(false);
+        startVoices(samples, pitches, duration);
+      };
+      if (context.state === 'running') playing();
+      else resumeAudio(context).then(playing).catch(() => {
+        if (request === soundRequest && audio === context) setAudioNotice(true);
+      });
+    }
+
+    function startVoices(samples, pitches, duration) {
       stopVoices();
       const start = audio.currentTime + 0.015;
       for (const pitch of pitches) {
@@ -614,9 +691,10 @@
 
     function reset(mode, level) {
       clearTimers();
-      stopVoices();
+      haltSound();
       selected.clear();
       state = { mode, level, phase: 'idle' };
+      setAudioNotice(false);
       feedback();
       render();
     }
@@ -629,6 +707,7 @@
       const timed = Boolean(timeLimits[mode]);
       const practice = mode === 'practice';
       const active = phase === 'question' || phase === 'answer';
+      renderAudioNotice();
       const whiteOnly = active && !chords && !perfect && level === 'basic';
       const round = active ? state.index + 1 : state.completed ?? 0;
       const difficultyDetail = perfect ? t('perfectRules') : t(chords ? level === 'basic' ? 'basicChords' : 'proChords' : level === 'basic' ? 'whiteOnly' : 'allKeys');
@@ -757,7 +836,7 @@
 
     function finishGame(result = '') {
       clearTimers();
-      stopVoices();
+      haltSound();
       if (state.mode === 'perfect') {
         state.revealed = state.questions?.[state.index]?.pitches;
         state.elapsed = state.startedAt === undefined ? 0
@@ -867,6 +946,7 @@
       if (count) {
         const chords = state.mode === 'chords';
         if (checkDeadline()) return;
+        if (!chords) sound(state.samples, [note], 0.65);
         if (selected.has(note)) selected.delete(note);
         else if (selected.size < count) selected.add(note);
         else {
@@ -1032,6 +1112,21 @@
       updateInstrumentHint();
     });
     $('preview-instrument').addEventListener('click', previewInstrument);
+    $('reset-audio').addEventListener('click', () => {
+      haltSound();
+      const previous = audio;
+      audio = undefined;
+      master = undefined;
+      if (previous && previous.state !== 'closed') previous.close().catch(() => {});
+      previewInstrument();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        haltSound();
+        if (state.phase === 'question') setAudioNotice(true);
+      } else wakeAudio();
+    });
+    window.addEventListener('pageshow', wakeAudio);
     $('open-settings').addEventListener('click', updateInstrumentHint);
     $('settings').addEventListener('close', () => {
       previewRequest++;
