@@ -20,8 +20,7 @@
       color-scheme: dark;
       --bg: #101122; --panel: #191a30; --raised: #22233e; --line: #373956;
       --ink: #f6f4ff; --muted: #bcbad2; --accent: #b9a7ff; --on-accent: #23154a;
-      --good: #88dfbb; --bad: #ffabb6; --key: #faf8ff; --key-shadow: #d3cee6;
-      --key-label: #55516a; --black: #24243a; --black-label: #f0ecff;
+      --good: #88dfbb; --bad: #ffabb6;
       font-family: Arial, "Noto Sans Hebrew", sans-serif;
     }
     :root[data-theme="teal"] {
@@ -32,11 +31,11 @@
       color-scheme: light;
       --bg: #f2eff8; --panel: #fff; --raised: #f6f2fc; --line: #d8cde7;
       --ink: #221631; --muted: #574866; --accent: #6242b1; --on-accent: #fff;
-      --good: #116145; --bad: #9d263d; --key: #fff; --key-shadow: #d8cfe6;
+      --good: #116145; --bad: #9d263d;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; color: var(--ink); background: var(--bg); min-height: 100vh; }
+    body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 78% 0%, var(--raised), transparent 54rem), var(--bg); min-height: 100vh; }
     button, select { font: inherit; }
     button { cursor: pointer; touch-action: manipulation; }
     button:disabled { cursor: default; }
@@ -62,7 +61,7 @@
     .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--raised); box-shadow: inset 0 -3px var(--accent); }
     .mode strong { display: block; font-size: 1.03rem; }
     .mode small { display: block; margin-top: 3px; color: var(--muted); }
-    .board { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: clamp(12px, 3vw, 25px); }
+    .board { border: 1px solid var(--line); background: var(--panel); border-radius: 20px; padding: clamp(12px, 3vw, 25px); box-shadow: 0 20px 48px #08071135, inset 0 1px #ffffff09; }
     .board-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .board-head .hint { margin-top: 5px; }
     .stats { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -74,28 +73,64 @@
     .levels .button { min-height: 36px; }
     .actions { margin: 12px 0 8px; }
     .feedback { font-weight: 700; min-height: 1.5em; margin-block: 7px 10px; color: var(--muted); line-height: 1.45; }
+    .feedback:empty { display: none; }
     .feedback[data-kind="good"] { color: var(--good); }
     .feedback[data-kind="bad"] { color: var(--bad); }
-    .piano { direction: ltr; position: relative; height: clamp(136px, 21vw, 230px); display: flex; gap: 2px; isolation: isolate; padding: 5px; background: #10111d; border-radius: 10px; }
-    .white-keys, .black-keys { position: absolute; inset: 5px; display: flex; }
-    .white-keys { gap: 2px; }
+    .piano {
+      direction: ltr; position: relative; height: clamp(148px, 22vw, 244px); isolation: isolate;
+      border: 1px solid #55536c; border-bottom: 5px solid #101018; border-radius: 13px;
+      background: linear-gradient(170deg, #414052, #242431 23%, #161621 88%, #303040);
+      box-shadow: 0 10px 17px #09081263, inset 0 1px #ffffff30;
+    }
+    .piano::before {
+      content: ''; position: absolute; inset: 10px 8px auto; height: 3px; z-index: 4; pointer-events: none;
+      background: var(--accent); opacity: .72; border-radius: 2px; box-shadow: 0 0 8px var(--accent);
+    }
+    .white-keys, .black-keys { position: absolute; inset: 13px 8px 8px; display: flex; }
+    .white-keys { gap: 2px; background: #15141e; border-radius: 0 0 6px 6px; }
     .black-keys { pointer-events: none; }
-    .key { position: relative; font-size: clamp(.55rem, 1.8vw, .88rem); font-weight: 700; user-select: none; }
+    .key {
+      position: relative; font-size: clamp(.60rem, 1.8vw, .88rem); font-weight: 700; user-select: none;
+      background: linear-gradient(var(--key-top), var(--key-bottom)); border: 0; color: var(--label-ink);
+      box-shadow: inset 0 1px #ffffff65, inset 1px 0 #ffffff30, inset -1px 0 #00000038, 0 var(--depth) var(--key-edge);
+      transition: filter 100ms, margin-top 100ms, box-shadow 100ms, background-color 100ms;
+    }
     .key:focus-visible { outline-offset: -3px; z-index: 3; }
-    .key span { position: absolute; inset-inline: 0; text-align: center; bottom: 8px; pointer-events: none; }
-    .key small { display: block; font-size: .72em; font-weight: 400; }
-    .white { flex: 1; min-width: 0; background: var(--key); color: var(--key-label); border: 0; border-bottom: 5px solid var(--key-shadow); border-radius: 2px 2px 5px 5px; }
-    .black { position: absolute; z-index: 2; height: 60%; width: calc(100% / 12 * .66); left: var(--position); transform: translateX(-50%); color: var(--black-label); background: linear-gradient(#141421, var(--black)); border: 1px solid #10111d; border-bottom: 5px solid #11111d; border-radius: 0 0 4px 4px; pointer-events: auto; }
-    .key:hover:not(:disabled) { filter: brightness(.92); }
-    .key[aria-pressed="true"] { color: #21123f; background: #bfaaff; border-bottom-color: #8a6ed3; }
-    [data-theme="teal"] .key[aria-pressed="true"] { color: #123a32; background: #82e4d7; border-bottom-color: #4aaa9e; }
-    .key.correct { color: #0c3629; background: #8ce4be; border-bottom-color: #4ba47f; }
-    .key.wrong { color: #611c29; background: #ffaeb8; border-bottom-color: #cf7180; }
+    .key span { position: absolute; inset-inline: 0; text-align: center; bottom: 9px; pointer-events: none; }
+    .key small { display: block; font-size: .72em; font-weight: 600; }
+    .white {
+      --key-top: #c6bfcf; --key-bottom: #fffdf7; --key-edge: #aba4b7; --label-ink: #4c445b; --depth: 5px;
+      flex: 1; min-width: 0; margin-bottom: 5px; border-radius: 0 0 5px 5px;
+    }
+    .black {
+      --key-top: #171722; --key-bottom: #414054; --key-edge: #0d0d14; --label-ink: #f4f0ff; --depth: 6px;
+      position: absolute; z-index: 2; height: 58%; width: calc(100% / 12 * .68); left: var(--position);
+      transform: translateX(-50%); border: 1px solid #1e1d2c; border-radius: 0 0 5px 5px;
+      box-shadow: inset 0 1px #ffffff30, inset 3px 0 #ffffff13, inset -3px 0 #00000050, 0 var(--depth) var(--key-edge), 0 9px 5px #0007;
+      pointer-events: auto;
+    }
+    .black span { bottom: 6px; }
+    .key:hover:not(:disabled) { filter: brightness(1.06); }
+    .key:active:not(:disabled), .key[aria-pressed="true"] { margin-top: 3px; --depth: 2px; }
+    .key[aria-pressed="true"]:where(:not(.correct, .wrong)) { --key-top: #9a80ec; --key-bottom: #dbcaff; --key-edge: #7555c2; --label-ink: #21123f; }
+    [data-theme="teal"] .key[aria-pressed="true"]:where(:not(.correct, .wrong)) { --key-top: #55b9aa; --key-bottom: #9cf5e7; --key-edge: #38877f; --label-ink: #123a32; }
+    .key.correct { --key-top: #61b994; --key-bottom: #b6f4d6; --key-edge: #3b8e6d; --label-ink: #0c3629; }
+    .key.wrong { --key-top: #e18395; --key-bottom: #ffd0d6; --key-edge: #b65066; --label-ink: #611c29; }
+    .piano.white-only .black { filter: brightness(.66); }
+    .piano.white-only .black span { opacity: .7; }
     .keyboard-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
     .keyboard-meta bdi { white-space: nowrap; }
+    .summary { margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--raised); }
+    .summary h3 { margin: 0 0 3px; color: var(--accent); }
+    .summary dl { margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; }
+    .summary dl div { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+    .summary dt { color: var(--muted); font-size: .81rem; }
+    .summary dd { margin: 3px 0 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+    .end-game { margin-inline-start: auto; }
     dialog { width: min(92vw, 430px); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 23px; }
     dialog::backdrop { background: #080915b8; }
     dialog p, dialog label { display: block; margin: 12px 0; line-height: 1.55; }
+    dialog .hint { font-size: .85rem; margin: 6px 0 10px; }
     select, input[type="range"] { accent-color: var(--accent); }
     select { display: block; width: 100%; padding: 8px; margin-top: 5px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--raised); }
     input[type="range"] { display: block; width: 100%; }
@@ -121,10 +156,13 @@
       .board-head .hint { margin-top: 2px; }
       .board h2 { font-size: 1.25rem; }
       .board progress { margin-top: 6px; }
+      .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+      .controls .actions { flex: 1; margin-bottom: 0; }
       .levels, .actions { margin-top: 6px; }
       .feedback { margin-block: 5px 7px; }
-      .piano { height: clamp(110px, 30vh, 175px); }
+      .piano { height: clamp(97px, 27vh, 155px); }
     }
+    @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
   </style>
 </head>
 <body>
@@ -156,17 +194,25 @@
         </div>
       </div>
       <progress id="progress" max="10" value="0" aria-label="סיבובים שהושלמו"></progress>
-      <div class="levels" id="levels" role="group" aria-label="רמת מבחן אקורדים" hidden>
-        <button class="button" data-level="basic" aria-pressed="true">רמה בסיסית</button>
-        <button class="button" data-level="pro" aria-pressed="false">רמה מקצועית</button>
-      </div>
-      <div class="actions">
-        <button class="button primary" id="start">התחלת משחק</button>
-        <button class="button primary" id="replay" hidden>♪ השמעה חוזרת</button>
-        <button class="button" id="check" hidden>בדיקת האקורד</button>
-        <button class="button" id="next" hidden>לסיבוב הבא</button>
+      <div class="controls">
+        <div class="levels" id="levels" role="group" aria-label="רמת קושי">
+          <button class="button" data-level="basic" aria-pressed="true">רמה בסיסית</button>
+          <button class="button" data-level="pro" aria-pressed="false">רמה מקצועית</button>
+        </div>
+        <div class="actions">
+          <button class="button primary" id="start">התחלת משחק</button>
+          <button class="button primary" id="replay" hidden>♪ השמעה חוזרת</button>
+          <button class="button" id="check" hidden>בדיקת האקורד</button>
+          <button class="button" id="next" hidden>לסיבוב הבא</button>
+          <button class="button end-game" id="stop" hidden>סיום משחקון</button>
+        </div>
       </div>
       <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+      <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
+        <h3 id="summary-title" tabindex="-1">סיכום המשחקון</h3>
+        <p class="hint" id="summary-context"></p>
+        <dl id="summary-stats"></dl>
+      </section>
       <div class="piano" id="piano" role="group" aria-label="מקלדת פסנתר">
         <div class="white-keys" id="white-keys"></div><div class="black-keys" id="black-keys"></div>
       </div>
@@ -176,13 +222,18 @@
   <dialog id="settings" aria-labelledby="settings-title">
     <h2 id="settings-title">הגדרות</h2>
     <label>ערכת צבעים <select id="theme"><option value="violet">סגולה כהה</option><option value="teal">טורקיז כהה</option><option value="light">בהירה</option></select></label>
-    <label>עוצמת הפסנתר <input id="volume" type="range" min="10" max="100" value="75"></label>
+    <label>כיתוב על הקלידים <select id="key-labels"><option value="none">מקלדת חלקה</option><option value="he">שמות בעברית</option><option value="en">שמות באנגלית</option></select></label>
+    <label>כלי נגינה <select id="instrument"><option value="acoustic">פסנתר אקוסטי</option><option value="electric">פסנתר חשמלי</option><option value="organ">אורגן</option></select></label>
+    <button class="button" id="preview-instrument">♪ השמעת דוגמה</button>
+    <p class="hint" id="instrument-hint" role="status"></p>
+    <label>עוצמת שמע <input id="volume" type="range" min="10" max="100" value="75"></label>
     <form method="dialog"><button class="button">סגירה</button></form>
   </dialog>
   <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">אודות</h2>
     <p>יישומון אישי לפיתוח שמיעה מוזיקלית, מאת <a href="https://github.com/avivmatsa-code"><bdi>avivmatsa-code</bdi></a> בסיוע בינה מלאכותית.</p>
     <p>הקלטות פסנתר <a href="https://sfzinstruments.github.io/pianos/salamander/"><bdi>Salamander Grand Piano</bdi></a> מאת <bdi>Alexander Holm</bdi>, ברישיון <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. היישומון מתאים את גובה ההקלטה לקלידים סמוכים.</p>
+    <p>דגימות <a href="https://midi.community/sounds/vcsl-fm-piano/LICENSE.txt">פסנתר חשמלי</a> מאת <bdi>Versilian Studios</bdi> ודגימות <a href="https://midi.community/sounds/vsco2-organ/LICENSE.txt">אורגן</a> מאת <bdi>Simon Dalzell</bdi> ו־<bdi>Versilian Studios</bdi>, בהפצת <bdi>MIDI Field Guide</bdi> וברישיון <bdi>CC0 1.0</bdi>.</p>
     <form method="dialog"><button class="button">סגירה</button></form>
   </dialog>
   <script>
@@ -195,8 +246,22 @@
     const LAST = 76;
     const notes = Array.from({ length: LAST - FIRST + 1 }, (_, index) => FIRST + index);
     const names = ['דו', 'דו♯', 'רה', 'רה♯', 'מי', 'פה', 'פה♯', 'סול', 'סול♯', 'לה', 'לה♯', 'סי'];
+    const englishNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
     const blackNotes = new Set([1, 3, 6, 8, 10]);
-    const sampleFiles = new Map([[57, 'A3'], [60, 'C4'], [63, 'Ds4'], [66, 'Fs4'], [69, 'A4'], [72, 'C5'], [75, 'Ds5']]);
+    const instruments = {
+      acoustic: {
+        title: 'פסנתר אקוסטי', directory: '', source: 'https://tonejs.github.io/audio/salamander/',
+        samples: [[57, 'A3'], [60, 'C4'], [63, 'Ds4'], [66, 'Fs4'], [69, 'A4'], [72, 'C5'], [75, 'Ds5']]
+      },
+      electric: {
+        title: 'פסנתר חשמלי', directory: 'vcsl-fm-piano/', source: 'https://midi.community/sounds/vcsl-fm-piano/',
+        samples: [52, 60, 64, 72].map(note => [note, note])
+      },
+      organ: {
+        title: 'אורגן', directory: 'vsco2-organ/', source: 'https://midi.community/sounds/vsco2-organ/',
+        samples: [54, 63, 72].map(note => [note, note])
+      }
+    };
     const modes = {
       practice: { title: 'תרגול צלילים', hint: 'הקשיבו לצליל וחפשו אותו על הפסנתר.' },
       notes: { title: 'מבחן צלילים', hint: 'הקשיבו לצליל ובחרו קליד אחד. כל בחירה נבדקת מיד.' },
@@ -204,21 +269,26 @@
     };
     const $ = id => document.getElementById(id);
     const isBlack = note => blackNotes.has(note % 12);
+    const whiteNotes = notes.filter(note => !isBlack(note));
+    const sharpNotes = notes.filter(isBlack);
     const name = note => names[note % 12];
-    const fullName = note => `${name(note)} ${Math.floor(note / 12) - 1}`;
+    const octave = note => Math.floor(note / 12) - 1;
+    const fullName = note => `${name(note)} ${octave(note)}`;
     const pitchClass = note => note % 12;
     const keys = new Map();
     const modeButtons = [...document.querySelectorAll('[data-mode]')];
     const levelButtons = [...document.querySelectorAll('[data-level]')];
     const themes = ['violet', 'teal', 'light'];
     const selected = new Set();
+    const savedLevels = { practice: 'basic', notes: 'basic', chords: 'basic' };
+    const sampleBanks = new Map();
     let state = { mode: 'practice', level: 'basic', phase: 'idle' };
     let timerId;
     let advanceId;
     let audio;
     let master;
-    let samplePromise;
     let voices = [];
+    let previewRequest = 0;
 
     function readPreference(key, fallback) {
       try { return localStorage.getItem(`ear-training-${key}`) ?? fallback; }
@@ -234,7 +304,7 @@
       if (master) master.gain.value = Number($('volume').value) / 100 * 0.72;
     }
 
-    async function prepareAudio() {
+    async function prepareAudio(instrument) {
       if (!audio) {
         const Audio = window.AudioContext || window.webkitAudioContext;
         audio = new Audio();
@@ -243,18 +313,20 @@
         setVolume();
       }
       const resume = audio.resume();
-      if (!samplePromise) {
-        const base = location.protocol === 'file:' ? 'https://tonejs.github.io/audio/salamander/' : './audio/';
-        samplePromise = Promise.all([...sampleFiles].map(async ([pitch, file]) => {
+      if (!sampleBanks.has(instrument)) {
+        const { directory, source, samples } = instruments[instrument];
+        const base = location.protocol === 'file:' ? source : `./audio/${directory}`;
+        const bank = Promise.all(samples.map(async ([pitch, file]) => {
           const response = await fetch(`${base}${file}.mp3`);
-          if (!response.ok) throw new Error(`Piano sample unavailable: ${file}`);
+          if (!response.ok) throw new Error(`Instrument sample unavailable: ${file}`);
           return [pitch, await audio.decodeAudioData(await response.arrayBuffer())];
         })).catch(error => {
-          samplePromise = undefined;
+          sampleBanks.delete(instrument);
           throw error;
         });
+        sampleBanks.set(instrument, bank);
       }
-      const [, samples] = await Promise.all([resume, samplePromise]);
+      const [, samples] = await Promise.all([resume, sampleBanks.get(instrument)]);
       return samples;
     }
 
@@ -304,14 +376,18 @@
     }
 
     function makeQuestions(mode, level) {
-      if (mode !== 'chords') return shuffle(notes).slice(0, TOTAL).map(note => ({ pitches: [note] }));
+      if (mode !== 'chords') {
+        const pitches = level === 'basic' ? shuffle(whiteNotes).slice(0, TOTAL)
+          : shuffle([...shuffle(whiteNotes).slice(0, 6), ...shuffle(sharpNotes).slice(0, 4)]);
+        return pitches.map(note => ({ pitches: [note] }));
+      }
       const groups = [[], [], []];
       for (const root of notes) {
         for (const third of [3, 4]) {
           const pitches = [root, root + third, root + 7];
           const chord = { root, label: third === 4 ? 'מז׳ור' : 'מינור' };
           for (const [index, group] of groups.entries()) {
-            if (pitches[2] <= LAST) group.push({ ...chord, pitches: [...pitches] });
+            if (pitches[2] <= LAST) group.push({ ...chord, inversion: index, pitches: [...pitches] });
             if (index < 2) pitches.push(pitches.shift() + 12);
           }
         }
@@ -340,7 +416,7 @@
       stopVoices();
       selected.clear();
       state = { mode, level, phase: 'idle' };
-      feedback(mode === 'chords' ? 'בחרו רמה והתחילו לשחק.' : 'לחצו על התחלת משחק כדי לשמוע את הצליל הראשון.');
+      feedback('בחרו רמה והתחילו לשחק.');
       render();
     }
 
@@ -349,19 +425,21 @@
       const chords = mode === 'chords';
       const practice = mode === 'practice';
       const active = phase === 'question' || phase === 'answer';
+      const whiteOnly = active && !chords && level === 'basic';
+      const round = active ? state.index + 1 : state.completed ?? 0;
       $('mode-title').textContent = modes[mode].title;
       $('instructions').textContent = modes[mode].hint;
-      $('round').textContent = `${phase === 'done' ? TOTAL : active ? state.index + 1 : 0} / ${TOTAL}`;
-      $('progress').value = phase === 'done' ? TOTAL : active ? state.index + Number(phase === 'answer') : 0;
+      $('round').textContent = `${round} / ${TOTAL}`;
+      $('progress').value = state.completed ?? 0;
       $('score-stat').hidden = practice;
       $('score').textContent = state.score ?? 0;
       $('attempt-stat').hidden = mode === 'notes';
       $('attempts').textContent = chords ? `${state.attempts ?? 0} / ${CHORD_ATTEMPTS}` : state.totalAttempts ?? 0;
       $('timer-stat').hidden = !chords || phase === 'done';
-      $('levels').hidden = !chords || active;
-      $('start').hidden = active;
-      $('start').disabled = phase === 'loading';
-      $('start').textContent = phase === 'loading' ? 'טוען צלילי פסנתר…' : phase === 'done' ? 'משחק נוסף' : 'התחלת משחק';
+      $('levels').hidden = active || phase === 'loading';
+      $('start').hidden = active || phase === 'loading';
+      $('start').textContent = phase === 'done' ? 'משחק נוסף' : 'התחלת משחק';
+      $('stop').hidden = !active && phase !== 'loading';
       $('replay').hidden = phase !== 'question';
       $('check').hidden = !chords || phase !== 'question';
       $('check').disabled = selected.size !== 3;
@@ -369,7 +447,10 @@
       $('next').textContent = state.index === TOTAL - 1 ? 'לתוצאות' : 'לסיבוב הבא';
       $('keyboard-hint').textContent = chords && (phase === 'question' || phase === 'idle')
         ? level === 'basic' ? 'בסיסית · שלושת התווים מתקבלים בכל אוקטבה זמינה.' : 'מקצועית · יש לזהות את הקלידים המדויקים, כולל היפוכים.'
-        : phase === 'idle' || phase === 'done' ? 'אפשר לנגן חופשי על המקלדת.' : '';
+        : phase === 'idle' ? level === 'basic' ? 'במשחק ברמה בסיסית משתתפים הקלידים הלבנים.' : 'ברמה מקצועית משתתפים הקלידים הלבנים והשחורים.'
+        : whiteOnly ? 'בסיסית · קלידים לבנים.' : phase === 'done' ? 'אפשר לנגן חופשי על המקלדת.' : '';
+      $('summary').hidden = phase !== 'done';
+      $('piano').classList.toggle('white-only', whiteOnly);
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
       for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === level));
       for (const [note, key] of keys) {
@@ -378,7 +459,7 @@
         key.classList.toggle('correct', correct);
         key.classList.toggle('wrong', wrong);
         key.setAttribute('aria-pressed', String(selected.has(note)));
-        key.disabled = phase === 'loading' || phase === 'answer';
+        key.disabled = phase === 'loading' || phase === 'answer' || (whiteOnly && isBlack(note));
       }
       if (chords && !active) showTime(30);
     }
@@ -412,20 +493,24 @@
     }
 
     async function startGame() {
-      const session = { mode: state.mode, level: state.level, phase: 'loading' };
+      const session = {
+        mode: state.mode, level: state.level, instrument: $('instrument').value, phase: 'loading',
+        completed: 0, score: 0, firstTry: 0, totalAttempts: 0
+      };
       state = session;
       selected.clear();
-      feedback('טוען את הקלטות הפסנתר…');
+      feedback('טוען את דגימות השמע…');
       render();
+      $('stop').focus();
       try {
-        const samples = await prepareAudio();
+        const samples = await prepareAudio(session.instrument);
         if (state !== session) return;
-        Object.assign(state, { samples, questions: makeQuestions(state.mode, state.level), index: 0, score: 0, totalAttempts: 0 });
+        Object.assign(state, { samples, questions: makeQuestions(state.mode, state.level), index: 0 });
         startQuestion();
       } catch {
         if (state !== session) return;
         reset(session.mode, session.level);
-        feedback('טעינת צלילי הפסנתר נכשלה. נסו להתחיל שוב.', 'bad');
+        feedback('טעינת דגימות השמע נכשלה. נסו להתחיל שוב.', 'bad');
         $('start').focus();
       }
     }
@@ -437,14 +522,41 @@
         startQuestion();
         return;
       }
-      state.phase = 'done';
-      state.wrongNote = undefined;
+      finishGame();
+    }
+
+    function finishGame() {
+      clearTimers();
+      stopVoices();
+      const { mode, level, instrument, completed, score, firstTry, totalAttempts } = state;
+      const practice = mode === 'practice';
+      const gradedCorrect = practice ? firstTry : score;
+      const percent = completed ? `${Math.round(gradedCorrect / completed * 100)}%` : '—';
+      const stats = [
+        ['ציון', percent],
+        ['סיבובים שהושלמו', `${completed} / ${TOTAL}`],
+        [practice ? 'זוהו בניסיון הראשון' : 'תשובות נכונות', completed ? `${gradedCorrect} / ${completed}` : '0'],
+        ['ניסיונות בסך הכול', totalAttempts]
+      ];
+      $('summary-stats').replaceChildren(...stats.map(([label, value]) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        const number = document.createElement('bdi');
+        term.textContent = label;
+        number.textContent = value;
+        detail.append(number);
+        row.append(term, detail);
+        return row;
+      }));
+      const completion = completed === TOTAL ? 'כל הסיבובים הושלמו' : 'סיום מוקדם';
+      const difficulty = level === 'basic' ? 'רמה בסיסית' : 'רמה מקצועית';
+      $('summary-context').textContent = `${completion} · ${difficulty} · ${instruments[instrument].title}`;
+      state = { ...state, phase: 'done', wrongNote: undefined };
       selected.clear();
-      feedback(state.mode === 'practice'
-        ? `סיימתם ${TOTAL} סיבובים ב־${state.totalAttempts} ניסיונות.`
-        : `תוצאת המבחן · ${state.score} תשובות נכונות מתוך ${TOTAL}.`, 'good');
+      feedback('');
       render();
-      $('start').focus();
+      $('summary-title').focus();
     }
 
     function reveal(correct, message) {
@@ -454,10 +566,13 @@
       const basicMatch = chords && state.level === 'basic' && correct;
       const noteLabel = chords && state.level === 'basic' ? name : fullName;
       const labels = question.pitches.map(noteLabel).join(' · ');
-      const answer = chords ? `${name(question.root)} ${question.label} (${labels})` : labels;
+      const position = chords && state.level === 'pro' ? ` · ${['מצב יסודי', 'היפוך ראשון', 'היפוך שני'][question.inversion]}` : '';
+      const answer = chords ? `${name(question.root)} ${question.label}${position} (${labels})` : labels;
       state.phase = 'answer';
       state.revealed = basicMatch ? [...new Set([...question.pitches, ...selected])] : question.pitches;
+      state.completed++;
       if (correct) state.score++;
+      if (correct && state.attempts === 1) state.firstTry++;
       feedback(`${message} ${answer}`, correct ? 'good' : 'bad');
       render();
       if (chords) {
@@ -475,6 +590,7 @@
       const chosen = new Set([...selected].map(normalize));
       const correct = chosen.size === answers.size && [...chosen].every(note => answers.has(note));
       state.attempts++;
+      state.totalAttempts++;
       if (correct) reveal(true, 'נכון!');
       else if (state.attempts === CHORD_ATTEMPTS) reveal(false, 'תם מספר הניסיונות.');
       else {
@@ -490,14 +606,16 @@
         else selected.add(note);
         render();
         try {
-          const samples = await prepareAudio();
-          if (state === clickedState) sound(samples, [note], 0.65);
+          const instrument = $('instrument').value;
+          const samples = await prepareAudio(instrument);
+          if (state === clickedState && instrument === $('instrument').value) sound(samples, [note], 0.65);
         } catch {
-          if (state === clickedState) feedback('טעינת צלילי הפסנתר נכשלה. נסו שוב.', 'bad');
+          if (state === clickedState) feedback('טעינת דגימות השמע נכשלה. נסו שוב.', 'bad');
         }
         return;
       }
       if (state.phase !== 'question') return;
+      if (state.mode !== 'chords' && state.level === 'basic' && isBlack(note)) return;
       if (state.mode === 'chords') {
         if (checkDeadline()) return;
         if (selected.has(note)) selected.delete(note);
@@ -520,6 +638,7 @@
       }
       selected.clear();
       selected.add(note);
+      state.attempts++;
       state.totalAttempts++;
       const correct = currentQuestion().pitches[0] === note;
       if (correct) reveal(true, 'נכון!');
@@ -539,15 +658,7 @@
       key.type = 'button';
       key.className = `key ${black ? 'black' : 'white'}`;
       key.dataset.note = note;
-      key.setAttribute('aria-label', fullName(note));
-      const label = document.createElement('span');
-      label.textContent = name(note);
-      if (pitchClass(note) === 0) {
-        const octave = document.createElement('small');
-        octave.textContent = `C${Math.floor(note / 12) - 1}`;
-        label.append(octave);
-      }
-      key.append(label);
+      key.append(document.createElement('span'));
       if (black) key.style.setProperty('--position', `${whiteIndex / whiteCount * 100}%`);
       else whiteIndex++;
       $(black ? 'black-keys' : 'white-keys').append(key);
@@ -557,16 +668,27 @@
     $('piano').addEventListener('keydown', event => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       if (!event.target.matches('.key')) return;
-      const next = Number(event.target.dataset.note) + (event.key === 'ArrowRight' ? 1 : -1);
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      let next = Number(event.target.dataset.note) + direction;
+      while (keys.get(next)?.disabled) next += direction;
       keys.get(next)?.focus();
       event.preventDefault();
     });
 
     for (const button of modeButtons) button.addEventListener('click', () => {
-      if (state.mode !== button.dataset.mode) reset(button.dataset.mode, state.level);
+      const mode = button.dataset.mode;
+      if (state.mode !== mode) reset(mode, savedLevels[mode]);
     });
-    for (const button of levelButtons) button.addEventListener('click', () => reset('chords', button.dataset.level));
+    for (const button of levelButtons) button.addEventListener('click', () => {
+      const level = button.dataset.level;
+      savedLevels[state.mode] = level;
+      if (state.phase === 'done') {
+        state.level = level;
+        render();
+      } else if (state.level !== level) reset(state.mode, level);
+    });
     $('start').addEventListener('click', startGame);
+    $('stop').addEventListener('click', finishGame);
     $('replay').addEventListener('click', () => {
       if (state.mode === 'chords' && checkDeadline()) return;
       sound(state.samples, currentQuestion().pitches, state.mode === 'chords' ? 1.65 : 1.05);
@@ -574,6 +696,62 @@
     $('check').addEventListener('click', checkChord);
     $('next').addEventListener('click', advance);
     for (const dialog of ['settings', 'about']) $(`open-${dialog}`).addEventListener('click', () => $(dialog).showModal());
+
+    function renderKeyLabels() {
+      const style = $('key-labels').value;
+      const english = style === 'en';
+      for (const [note, key] of keys) {
+        const label = key.querySelector('span');
+        const written = english ? englishNames[pitchClass(note)] : name(note);
+        key.setAttribute('aria-label', english ? `${written}${octave(note)}` : fullName(note));
+        key.lang = english ? 'en' : 'he';
+        label.hidden = style === 'none';
+        label.textContent = written;
+        if (pitchClass(note) === 0) {
+          const number = document.createElement('small');
+          number.textContent = octave(note);
+          label.append(number);
+        }
+      }
+    }
+
+    function updateInstrumentHint() {
+      const active = ['loading', 'question', 'answer'].includes(state.phase);
+      $('instrument-hint').textContent = active && state.instrument !== $('instrument').value
+        ? 'הבחירה תחול במשחקון הבא. אפשר להאזין לדוגמה כעת.' : '';
+    }
+
+    async function previewInstrument() {
+      const request = ++previewRequest;
+      const instrument = $('instrument').value;
+      $('instrument-hint').textContent = 'טוען דוגמה…';
+      try {
+        const samples = await prepareAudio(instrument);
+        if (request !== previewRequest || !$('settings').open) return;
+        sound(samples, [60, 64, 67], 1.6);
+        updateInstrumentHint();
+      } catch {
+        if (request === previewRequest && $('settings').open) $('instrument-hint').textContent = 'טעינת הדוגמה נכשלה. נסו שוב.';
+      }
+    }
+
+    const savedLabels = readPreference('key-labels', 'none');
+    $('key-labels').value = ['none', 'he', 'en'].includes(savedLabels) ? savedLabels : 'none';
+    renderKeyLabels();
+    $('key-labels').addEventListener('change', () => {
+      savePreference('key-labels', $('key-labels').value);
+      renderKeyLabels();
+    });
+    const savedInstrument = readPreference('instrument', 'acoustic');
+    $('instrument').value = Object.hasOwn(instruments, savedInstrument) ? savedInstrument : 'acoustic';
+    $('instrument').addEventListener('change', () => {
+      previewRequest++;
+      savePreference('instrument', $('instrument').value);
+      updateInstrumentHint();
+    });
+    $('preview-instrument').addEventListener('click', previewInstrument);
+    $('open-settings').addEventListener('click', updateInstrumentHint);
+    $('settings').addEventListener('close', () => { previewRequest++; });
     const savedTheme = readPreference('theme', 'violet');
     $('theme').value = themes.includes(savedTheme) ? savedTheme : 'violet';
     document.documentElement.dataset.theme = $('theme').value;
