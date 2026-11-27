@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-theme="violet">
+<html lang="en" dir="ltr" data-theme="violet">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>שמיעה מוזיקלית · תרגול פסנתר</title>
-  <meta name="description" content="משחק לפיתוח שמיעה מוזיקלית עם צלילי פסנתר, מבחן צלילים ומבחן אקורדים בשתי רמות.">
+  <title>Musical Ear Training</title>
+  <meta name="description" content="Train your ear with note practice, a note test, and a chord test at two difficulty levels.">
   <link rel="canonical" href="https://avivmatsa-code.github.io/games/ear-training/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="he_IL">
@@ -33,15 +33,41 @@
       --ink: #221631; --muted: #574866; --accent: #6242b1; --on-accent: #fff;
       --good: #116145; --bad: #9d263d;
     }
+    :root[data-theme="amber"] {
+      --bg: #21170e; --panel: #2b2016; --raised: #3a2c1e; --line: #634c34;
+      --ink: #fff6e8; --muted: #dfc7a7; --accent: #fac27a; --on-accent: #38200c;
+    }
+    :root[data-theme="blue"] {
+      --bg: #101b2b; --panel: #17263b; --raised: #20324d; --line: #3e567a;
+      --ink: #f0f7ff; --muted: #b8cce7; --accent: #9bc8ff; --on-accent: #112b4c;
+    }
+    :root[data-theme="rose"] {
+      color-scheme: light;
+      --bg: #fdf1f1; --panel: #fffbfb; --raised: #f9e8ea; --line: #dfbcc3;
+      --ink: #391d28; --muted: #6e4555; --accent: #953852; --on-accent: #fff;
+      --good: #116145; --bad: #902830;
+    }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 78% 0%, var(--raised), transparent 54rem), var(--bg); min-height: 100vh; }
+    body {
+      margin: 0; color: var(--ink); min-height: 100vh;
+      background: radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 54rem), var(--bg);
+    }
+    body::before, body::after {
+      content: ''; position: fixed; z-index: 0; pointer-events: none;
+      width: min(48vw, 36rem); height: min(48vw, 36rem); border-radius: 50%;
+      color: var(--accent); opacity: .11;
+      background: repeating-radial-gradient(circle, transparent 0 14px, currentColor 15px 16px, transparent 17px 27px);
+      mask-image: radial-gradient(circle, #000 15%, transparent 72%);
+    }
+    body::before { top: -13vw; right: -18vw; }
+    body::after { bottom: -15vw; left: -14vw; }
     button, select { font: inherit; }
     button { cursor: pointer; touch-action: manipulation; }
     button:disabled { cursor: default; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     a { color: var(--accent); }
-    .shell { width: min(100% - 32px, 980px); margin-inline: auto; }
+    .shell { position: relative; z-index: 1; width: min(100% - 32px, 980px); margin-inline: auto; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); }
     .brand { display: flex; gap: 9px; align-items: center; font-weight: 700; }
     .mark { display: grid; place-items: center; width: 34px; height: 34px; color: var(--on-accent); background: var(--accent); border-radius: 10px; font-size: 23px; }
@@ -56,8 +82,10 @@
     h2 { font-size: clamp(1.3rem, 2.8vw, 1.85rem); }
     .intro p, .hint { color: var(--muted); line-height: 1.5; }
     .intro p { margin-top: 6px; }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 14px; }
-    .mode { text-align: start; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
+    .setup { padding: clamp(18px, 4vw, 36px); }
+    .setup .intro { margin-bottom: 22px; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
+    .mode { min-height: 76px; text-align: start; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
     .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--raised); box-shadow: inset 0 -3px var(--accent); }
     .mode strong { display: block; font-size: 1.03rem; }
     .mode small { display: block; margin-top: 3px; color: var(--muted); }
@@ -71,6 +99,7 @@
     progress { display: block; width: 100%; height: 6px; margin-top: 10px; accent-color: var(--accent); }
     .levels { margin-top: 10px; }
     .levels .button { min-height: 36px; }
+    .level-detail { margin-top: 8px; }
     .actions { margin: 12px 0 8px; }
     .feedback { font-weight: 700; min-height: 1.5em; margin-block: 7px 10px; color: var(--muted); line-height: 1.45; }
     .feedback:empty { display: none; }
@@ -112,8 +141,11 @@
     .black span { bottom: 6px; }
     .key:hover:not(:disabled) { filter: brightness(1.06); }
     .key:active:not(:disabled), .key[aria-pressed="true"] { margin-top: 3px; --depth: 2px; }
-    .key[aria-pressed="true"]:where(:not(.correct, .wrong)) { --key-top: #9a80ec; --key-bottom: #dbcaff; --key-edge: #7555c2; --label-ink: #21123f; }
-    [data-theme="teal"] .key[aria-pressed="true"]:where(:not(.correct, .wrong)) { --key-top: #55b9aa; --key-bottom: #9cf5e7; --key-edge: #38877f; --label-ink: #123a32; }
+    .key[aria-pressed="true"]:where(:not(.correct, .wrong)) {
+      --key-top: color-mix(in srgb, var(--accent) 80%, #37304d);
+      --key-bottom: color-mix(in srgb, var(--accent) 45%, #fff);
+      --key-edge: color-mix(in srgb, var(--accent) 60%, #21192e); --label-ink: #17141f;
+    }
     .key.correct { --key-top: #61b994; --key-bottom: #b6f4d6; --key-edge: #3b8e6d; --label-ink: #0c3629; }
     .key.wrong { --key-top: #e18395; --key-bottom: #ffd0d6; --key-edge: #b65066; --label-ink: #611c29; }
     .piano.white-only .black { filter: brightness(.66); }
@@ -137,8 +169,8 @@
     @media (max-width: 520px) {
       .shell { width: calc(100% - 20px); }
       header { padding: 10px 0; }
-      .modes { gap: 5px; margin-top: 14px; }
-      .mode { padding: 9px 5px; }
+      .modes { grid-template-columns: 1fr; gap: 7px; }
+      .mode { min-height: 52px; padding: 9px 12px; }
       .mode strong { font-size: .91rem; }
       .mode small { font-size: .71rem; }
       .black span { font-size: .53rem; }
@@ -147,94 +179,98 @@
       header { padding: 6px 0; }
       header .button, .actions .button { min-height: 35px; padding-block: 5px; }
       main { padding: 8px 0 12px; }
-      .intro { display: none; }
-      .modes { margin: 0 0 8px; }
-      .mode { padding: 7px 11px; }
-      .mode small { display: none; }
-      .board { padding: 10px 14px; }
+      .setup .intro { margin-bottom: 12px; }
+      .setup h1 { font-size: 1.85rem; }
+      .modes { margin-bottom: 8px; }
+      .mode { min-height: 54px; padding: 7px 11px; }
+      .game { padding: 10px 14px; }
       .board-head { gap: 6px 12px; }
       .board-head .hint { margin-top: 2px; }
       .board h2 { font-size: 1.25rem; }
       .board progress { margin-top: 6px; }
-      .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
-      .controls .actions { flex: 1; margin-bottom: 0; }
       .levels, .actions { margin-top: 6px; }
       .feedback { margin-block: 5px 7px; }
-      .piano { height: clamp(97px, 27vh, 155px); }
+      .piano { height: clamp(160px, 46dvh, 235px); }
     }
     @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
   </style>
 </head>
 <body>
   <header class="shell">
-    <div class="brand"><span class="mark" aria-hidden="true">♪</span> שמיעה מוזיקלית</div>
+    <div class="brand"><span class="mark" aria-hidden="true">♪</span><span data-copy="title">Musical Ear Training</span></div>
     <div class="toolbar">
-      <button class="button" id="open-settings">הגדרות</button>
-      <button class="button" id="open-about">אודות</button>
+      <button class="button" id="open-settings" data-copy="settings">Settings</button>
+      <button class="button" id="open-about" data-copy="about">About</button>
     </div>
   </header>
   <main class="shell">
-    <div class="intro">
-      <h1>שמיעה מוזיקלית</h1>
-      <p>תרגול זיהוי צלילים ואקורדים על מקלדת פסנתר.</p>
-    </div>
-    <nav class="modes" aria-label="מצבי משחק">
-      <button class="mode" data-mode="practice" aria-pressed="true"><strong>תרגול צלילים</strong><small>ניסיונות ללא הגבלה</small></button>
-      <button class="mode" data-mode="notes" aria-pressed="false"><strong>מבחן צלילים</strong><small>ניסיון אחד בכל סיבוב</small></button>
-      <button class="mode" data-mode="chords" aria-pressed="false"><strong>מבחן אקורדים</strong><small>בסיסית ומקצועית</small></button>
-    </nav>
-    <section class="board" aria-labelledby="mode-title">
+    <section class="board setup" id="setup" aria-labelledby="setup-title">
+      <div class="intro">
+        <h1 id="setup-title" data-copy="title" tabindex="-1">Musical Ear Training</h1>
+        <p data-copy="chooseGame">Choose a game and difficulty.</p>
+      </div>
+      <div class="modes" role="group" data-aria="gameModes">
+        <button class="mode" data-mode="practice" aria-pressed="true"><strong data-copy="practice">Note Practice</strong><small data-copy="practiceBlurb">Unlimited attempts</small></button>
+        <button class="mode" data-mode="notes" aria-pressed="false"><strong data-copy="notes">Note Test</strong><small data-copy="notesBlurb">One attempt per round</small></button>
+        <button class="mode" data-mode="chords" aria-pressed="false"><strong data-copy="chords">Chord Test</strong><small data-copy="chordsBlurb">Major and minor triads</small></button>
+      </div>
+      <div class="levels" role="group" data-aria="difficulty" aria-describedby="level-detail">
+        <button class="button" data-level="basic" data-copy="basic" aria-pressed="true">Basic</button>
+        <button class="button" data-level="pro" data-copy="pro" aria-pressed="false">Professional</button>
+      </div>
+      <p class="hint level-detail" id="level-detail"></p>
+      <div class="actions"><button class="button primary" id="start" data-copy="start">Start game</button></div>
+      <p class="feedback" id="setup-feedback" role="status"></p>
+    </section>
+    <section class="board game" id="game" aria-labelledby="mode-title" hidden>
       <div class="board-head">
         <div><h2 id="mode-title">תרגול צלילים</h2><p class="hint" id="instructions"></p></div>
         <div class="stats">
-          <span class="stat">סיבוב <strong id="round" dir="ltr">0 / 10</strong></span>
-          <span class="stat" id="score-stat" hidden>נכונות <strong id="score" dir="ltr">0</strong></span>
-          <span class="stat" id="attempt-stat">ניסיונות <strong id="attempts" dir="ltr">0</strong></span>
-          <span class="stat" id="timer-stat" hidden>זמן <strong id="timer" dir="ltr">30</strong></span>
+          <span class="stat"><span data-copy="round">Round</span> <strong id="round" dir="ltr">0 / 10</strong></span>
+          <span class="stat" id="score-stat" hidden><span data-copy="correctCount">Correct</span> <strong id="score" dir="ltr">0</strong></span>
+          <span class="stat" id="attempt-stat"><span data-copy="attempts">Attempts</span> <strong id="attempts" dir="ltr">0</strong></span>
+          <span class="stat" id="timer-stat" hidden><span data-copy="time">Time</span> <strong id="timer" dir="ltr">30</strong></span>
         </div>
       </div>
-      <progress id="progress" max="10" value="0" aria-label="סיבובים שהושלמו"></progress>
-      <div class="controls">
-        <div class="levels" id="levels" role="group" aria-label="רמת קושי">
-          <button class="button" data-level="basic" aria-pressed="true">רמה בסיסית</button>
-          <button class="button" data-level="pro" aria-pressed="false">רמה מקצועית</button>
-        </div>
-        <div class="actions">
-          <button class="button primary" id="start">התחלת משחק</button>
-          <button class="button primary" id="replay" hidden>♪ השמעה חוזרת</button>
-          <button class="button" id="check" hidden>בדיקת האקורד</button>
-          <button class="button" id="next" hidden>לסיבוב הבא</button>
-          <button class="button end-game" id="stop" hidden>סיום משחקון</button>
-        </div>
+      <progress id="progress" max="10" value="0" data-aria="roundsCompleted"></progress>
+      <div class="actions">
+        <button class="button primary" id="replay" data-copy="replay" hidden>♪ Replay</button>
+        <button class="button" id="check" data-copy="check" hidden>Check chord</button>
+        <button class="button" id="clear" data-copy="clear" hidden>Clear keys</button>
+        <button class="button" id="next" hidden></button>
+        <button class="button end-game" id="stop" data-copy="stop" hidden>End game</button>
+        <button class="button primary" id="again" data-copy="again" hidden>Play again</button>
+        <button class="button" id="game-menu" data-copy="gameMenu" hidden>Game menu</button>
       </div>
       <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
       <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
-        <h3 id="summary-title" tabindex="-1">סיכום המשחקון</h3>
+        <h3 id="summary-title" data-copy="summary" tabindex="-1">Game summary</h3>
         <p class="hint" id="summary-context"></p>
         <dl id="summary-stats"></dl>
       </section>
-      <div class="piano" id="piano" role="group" aria-label="מקלדת פסנתר">
+      <div class="piano" id="piano" role="group" data-aria="keyboard">
         <div class="white-keys" id="white-keys"></div><div class="black-keys" id="black-keys"></div>
       </div>
-      <div class="keyboard-meta"><span id="keyboard-hint">אפשר לנגן במקלדת לפני תחילת המשחק.</span><bdi>A3–E5</bdi></div>
+      <div class="keyboard-meta"><span id="keyboard-hint"></span><bdi>A3–E5</bdi></div>
     </section>
   </main>
   <dialog id="settings" aria-labelledby="settings-title">
-    <h2 id="settings-title">הגדרות</h2>
-    <label>ערכת צבעים <select id="theme"><option value="violet">סגולה כהה</option><option value="teal">טורקיז כהה</option><option value="light">בהירה</option></select></label>
-    <label>כיתוב על הקלידים <select id="key-labels"><option value="none">מקלדת חלקה</option><option value="he">שמות בעברית</option><option value="en">שמות באנגלית</option></select></label>
-    <label>כלי נגינה <select id="instrument"><option value="acoustic">פסנתר אקוסטי</option><option value="electric">פסנתר חשמלי</option><option value="organ">אורגן</option></select></label>
-    <button class="button" id="preview-instrument">♪ השמעת דוגמה</button>
+    <h2 id="settings-title" data-copy="settings">Settings</h2>
+    <label><span data-copy="language">Interface language</span><select id="language"><option value="en" lang="en">English</option><option value="he" lang="he">עברית</option></select></label>
+    <label><span data-copy="theme">Color theme</span><select id="theme"><option value="violet" data-copy="violet">Violet</option><option value="teal" data-copy="teal">Teal</option><option value="light" data-copy="light">Lavender Light</option><option value="amber" data-copy="amber">Amber</option><option value="blue" data-copy="blue">Midnight Blue</option><option value="rose" data-copy="rose">Rose Light</option></select></label>
+    <label><span data-copy="keyLabels">Key labels</span><select id="key-labels"><option value="none" data-copy="blankKeys">Blank keys</option><option value="he" data-copy="heKeys">Hebrew note names</option><option value="en" data-copy="enKeys">English note names</option></select></label>
+    <label><span data-copy="instrument">Instrument</span><select id="instrument"><option value="acoustic" data-copy="acoustic">Acoustic piano</option><option value="electric" data-copy="electric">Electric piano</option><option value="organ" data-copy="organ">Organ</option></select></label>
+    <button class="button" id="preview-instrument" data-copy="preview">♪ Play sample</button>
     <p class="hint" id="instrument-hint" role="status"></p>
-    <label>עוצמת שמע <input id="volume" type="range" min="10" max="100" value="75"></label>
-    <form method="dialog"><button class="button">סגירה</button></form>
+    <label><span data-copy="volume">Volume</span><input id="volume" type="range" min="10" max="100" value="75"></label>
+    <form method="dialog"><button class="button" data-copy="close">Close</button></form>
   </dialog>
   <dialog id="about" aria-labelledby="about-title">
-    <h2 id="about-title">אודות</h2>
-    <p>יישומון אישי לפיתוח שמיעה מוזיקלית, מאת <a href="https://github.com/avivmatsa-code"><bdi>avivmatsa-code</bdi></a> בסיוע בינה מלאכותית.</p>
-    <p>הקלטות פסנתר <a href="https://sfzinstruments.github.io/pianos/salamander/"><bdi>Salamander Grand Piano</bdi></a> מאת <bdi>Alexander Holm</bdi>, ברישיון <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. היישומון מתאים את גובה ההקלטה לקלידים סמוכים.</p>
-    <p>דגימות <a href="https://midi.community/sounds/vcsl-fm-piano/LICENSE.txt">פסנתר חשמלי</a> מאת <bdi>Versilian Studios</bdi> ודגימות <a href="https://midi.community/sounds/vsco2-organ/LICENSE.txt">אורגן</a> מאת <bdi>Simon Dalzell</bdi> ו־<bdi>Versilian Studios</bdi>, בהפצת <bdi>MIDI Field Guide</bdi> וברישיון <bdi>CC0 1.0</bdi>.</p>
-    <form method="dialog"><button class="button">סגירה</button></form>
+    <h2 id="about-title" data-copy="about">About</h2>
+    <p><span data-copy="creditIntro">A personal ear-training project by</span> <a href="https://github.com/avivmatsa-code"><bdi>avivmatsa-code</bdi></a> <span data-copy="creditAI">with AI assistance.</span></p>
+    <p><a href="https://sfzinstruments.github.io/pianos/salamander/"><bdi>Salamander Grand Piano</bdi></a> <span data-copy="samplesBy">samples by</span> <bdi>Alexander Holm</bdi>, <a href="https://creativecommons.org/licenses/by/3.0/"><bdi>CC BY 3.0</bdi></a>. <span data-copy="repitch">Samples are repitched for nearby keys.</span></p>
+    <p><a href="https://midi.community/sounds/vcsl-fm-piano/LICENSE.txt" data-copy="electric">Electric piano</a> <span data-copy="samplesBy">samples by</span> <bdi>Versilian Studios</bdi>. <a href="https://midi.community/sounds/vsco2-organ/LICENSE.txt" data-copy="organ">Organ</a> <span data-copy="samplesBy">samples by</span> <bdi>Simon Dalzell</bdi> <span data-copy="and">and</span> <bdi>Versilian Studios</bdi>. <span data-copy="distributedBy">Distributed by</span> <bdi>MIDI Field Guide</bdi>, <bdi>CC0 1.0</bdi>.</p>
+    <form method="dialog"><button class="button" data-copy="close">Close</button></form>
   </dialog>
   <script>
     'use strict';
@@ -245,44 +281,95 @@
     const FIRST = 57;
     const LAST = 76;
     const notes = Array.from({ length: LAST - FIRST + 1 }, (_, index) => FIRST + index);
-    const names = ['דו', 'דו♯', 'רה', 'רה♯', 'מי', 'פה', 'פה♯', 'סול', 'סול♯', 'לה', 'לה♯', 'סי'];
-    const englishNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const copy = {
+      title: ['Musical Ear Training', 'שמיעה מוזיקלית'],
+      chooseGame: ['Choose a game and difficulty.', 'בחרו משחקון ורמת קושי.'],
+      gameModes: ['Game modes', 'מצבי משחק'], difficulty: ['Difficulty', 'רמת קושי'],
+      practice: ['Note Practice', 'תרגול צלילים'], notes: ['Note Test', 'מבחן צלילים'], chords: ['Chord Test', 'מבחן אקורדים'],
+      practiceBlurb: ['Unlimited attempts', 'ניסיונות ללא הגבלה'], notesBlurb: ['One attempt per round', 'ניסיון אחד בכל סיבוב'],
+      chordsBlurb: ['Major and minor triads', 'אקורדים משולשים מז׳וריים ומינוריים'],
+      basic: ['Basic', 'בסיסית'], pro: ['Professional', 'מקצועית'],
+      whiteOnly: ['White keys only.', 'קלידים לבנים בלבד.'], allKeys: ['White and black keys.', 'קלידים לבנים ושחורים.'],
+      basicChords: ['Match the three notes in any available octave.', 'זהו את שלושת התווים בכל אוקטבה זמינה.'],
+      proChords: ['Match the exact pitches, including inversions.', 'זהו את הקלידים המדויקים, כולל היפוכים.'],
+      chordLimits: ['Five attempts or 30 seconds per chord.', 'עד חמישה ניסיונות או 30 שניות לאקורד.'],
+      start: ['Start game', 'התחלת משחקון'], stop: ['End game', 'סיום משחקון'], again: ['Play again', 'משחק נוסף'],
+      gameMenu: ['Game menu', 'בחירת משחקון'], replay: ['♪ Replay', '♪ השמעה חוזרת'], next: ['Next round', 'לסיבוב הבא'],
+      check: ['Check chord', 'בדיקת אקורד'], clear: ['Clear keys', 'ניקוי קלידים'], results: ['See results', 'לתוצאות'],
+      round: ['Round', 'סיבוב'], correctCount: ['Correct', 'נכונות'], attempts: ['Attempts', 'ניסיונות'], time: ['Time', 'זמן'],
+      keyboard: ['Piano keyboard', 'מקלדת פסנתר'], roundsCompleted: ['Rounds completed', 'סיבובים שהושלמו'],
+      summary: ['Game summary', 'סיכום המשחקון'], score: ['Score', 'ציון'], firstTry: ['Found on first attempt', 'זוהו בניסיון הראשון'],
+      correctAnswers: ['Correct answers', 'תשובות נכונות'], totalAttempts: ['Total attempts', 'ניסיונות בסך הכול'],
+      completed: ['All rounds completed', 'כל הסיבובים הושלמו'], endedEarly: ['Ended early', 'סיום מוקדם'],
+      loading: ['Loading instrument samples…', 'טוען את דגימות השמע…'], loadFailed: ['Could not load the samples. Try again.', 'טעינת דגימות השמע נכשלה. נסו שוב.'],
+      pickNote: ['Which key did you hear?', 'איזה קליד נשמע?'], pickChord: ['Select the three notes you heard.', 'בחרו את שלושת הצלילים ששמעתם.'],
+      freePlay: ['Play freely on the keyboard.', 'אפשר לנגן חופשי על המקלדת.'],
+      timeUp: ['Time’s up.', 'הזמן הסתיים.'], correct: ['Correct!', 'נכון!'], wrongNote: ['Incorrect. The note was', 'לא נכון. הצליל היה'],
+      retryNote: ['Try a different key.', 'עדיין לא. נסו קליד אחר.'], noteCleared: ['Selection cleared. Try another key.', 'הבחירה בוטלה. בחרו קליד כדי לנסות שוב.'],
+      attemptsUp: ['No attempts left.', 'תם מספר הניסיונות.'], retryChord: ['That chord is different. Adjust your selection and try again.', 'האקורד שונה. אפשר לשנות את בחירת הקלידים ולנסות שוב.'],
+      tooManyKeys: ['Deselect a key or clear your selection first.', 'בטלו בחירה של קליד או נקו את הבחירה.'],
+      keysCleared: ['Selection cleared.', 'בחירת הקלידים נוקתה.'],
+      major: ['major', 'מז׳ור'], minor: ['minor', 'מינור'], rootPosition: ['root position', 'מצב יסודי'],
+      firstInversion: ['first inversion', 'היפוך ראשון'], secondInversion: ['second inversion', 'היפוך שני'],
+      settings: ['Settings', 'הגדרות'], about: ['About', 'אודות'], language: ['Interface language', 'שפת הממשק'], theme: ['Color theme', 'ערכת צבעים'],
+      violet: ['Violet', 'סגול כהה'], teal: ['Teal', 'טורקיז כהה'], light: ['Lavender Light', 'לבנדר בהיר'],
+      amber: ['Amber', 'ענבר'], blue: ['Midnight Blue', 'כחול לילה'], rose: ['Rose Light', 'ורוד בהיר'],
+      keyLabels: ['Key labels', 'כיתוב על הקלידים'], blankKeys: ['Blank keys', 'מקלדת חלקה'], enKeys: ['English note names', 'שמות באנגלית'], heKeys: ['Hebrew note names', 'שמות בעברית'],
+      instrument: ['Instrument', 'כלי נגינה'], acoustic: ['Acoustic piano', 'פסנתר אקוסטי'], electric: ['Electric piano', 'פסנתר חשמלי'], organ: ['Organ', 'אורגן'],
+      preview: ['♪ Play sample', '♪ השמעת דוגמה'], volume: ['Volume', 'עוצמת שמע'], close: ['Close', 'סגירה'],
+      nextInstrument: ['The new instrument starts with the next game. You can preview it now.', 'הבחירה תחול במשחקון הבא. אפשר להאזין לדוגמה כעת.'],
+      loadingPreview: ['Loading sample…', 'טוען דוגמה…'], previewFailed: ['Could not load the sample. Try again.', 'טעינת הדוגמה נכשלה. נסו שוב.'],
+      creditIntro: ['A personal ear-training project by', 'יישומון אישי לפיתוח שמיעה מוזיקלית מאת'], creditAI: ['with AI assistance.', 'בסיוע בינה מלאכותית.'],
+      samplesBy: ['samples by', 'בדגימות מאת'], repitch: ['Samples are repitched for nearby keys.', 'גובה ההקלטה מותאם לקלידים סמוכים.'],
+      and: ['and', 'וגם'], distributedBy: ['Distributed by', 'בהפצת']
+    };
+    const noteLetters = { en: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], he: ['דו', 'רה', 'מי', 'פה', 'סול', 'לה', 'סי'] };
+    const naturalPitches = [0, 2, 4, 5, 7, 9, 11];
+    const keySpellings = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const roots = {
+      major: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+      minor: ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']
+    };
+    const thirds = { major: 4, minor: 3 };
+    const inversions = ['rootPosition', 'firstInversion', 'secondInversion'];
     const blackNotes = new Set([1, 3, 6, 8, 10]);
     const instruments = {
       acoustic: {
-        title: 'פסנתר אקוסטי', directory: '', source: 'https://tonejs.github.io/audio/salamander/',
+        directory: '', source: 'https://tonejs.github.io/audio/salamander/',
         samples: [[57, 'A3'], [60, 'C4'], [63, 'Ds4'], [66, 'Fs4'], [69, 'A4'], [72, 'C5'], [75, 'Ds5']]
       },
       electric: {
-        title: 'פסנתר חשמלי', directory: 'vcsl-fm-piano/', source: 'https://midi.community/sounds/vcsl-fm-piano/',
+        directory: 'vcsl-fm-piano/', source: 'https://midi.community/sounds/vcsl-fm-piano/',
         samples: [52, 60, 64, 72].map(note => [note, note])
       },
       organ: {
-        title: 'אורגן', directory: 'vsco2-organ/', source: 'https://midi.community/sounds/vsco2-organ/',
+        directory: 'vsco2-organ/', source: 'https://midi.community/sounds/vsco2-organ/',
         samples: [54, 63, 72].map(note => [note, note])
       }
     };
-    const modes = {
-      practice: { title: 'תרגול צלילים', hint: 'הקשיבו לצליל וחפשו אותו על הפסנתר.' },
-      notes: { title: 'מבחן צלילים', hint: 'הקשיבו לצליל ובחרו קליד אחד. כל בחירה נבדקת מיד.' },
-      chords: { title: 'מבחן אקורדים', hint: 'בחרו שלושה קלידים ובדקו את האקורד. יש 5 ניסיונות ו־30 שניות.' }
-    };
     const $ = id => document.getElementById(id);
+    let language = readPreference('language', 'en') === 'he' ? 'he' : 'en';
+    const t = key => copy[key][language === 'he' ? 1 : 0];
     const isBlack = note => blackNotes.has(note % 12);
     const whiteNotes = notes.filter(note => !isBlack(note));
     const sharpNotes = notes.filter(isBlack);
-    const name = note => names[note % 12];
     const octave = note => Math.floor(note / 12) - 1;
-    const fullName = note => `${name(note)} ${octave(note)}`;
     const pitchClass = note => note % 12;
+    function localizedNote(spelling, lang, number) {
+      const [letter, ...accidentals] = spelling;
+      const written = noteLetters[lang][noteLetters.en.indexOf(letter)] + accidentals.join('');
+      return number === undefined ? written : `${written}${lang === 'he' ? ' ' : ''}${number}`;
+    }
     const keys = new Map();
     const modeButtons = [...document.querySelectorAll('[data-mode]')];
     const levelButtons = [...document.querySelectorAll('[data-level]')];
-    const themes = ['violet', 'teal', 'light'];
     const selected = new Set();
     const savedLevels = { practice: 'basic', notes: 'basic', chords: 'basic' };
     const sampleBanks = new Map();
     let state = { mode: 'practice', level: 'basic', phase: 'idle' };
+    let message = '';
+    let messageKind = '';
+    let previewStatus = '';
     let timerId;
     let advanceId;
     let audio;
@@ -383,9 +470,9 @@
       }
       const groups = [[], [], []];
       for (const root of notes) {
-        for (const third of [3, 4]) {
+        for (const [quality, third] of Object.entries(thirds)) {
           const pitches = [root, root + third, root + 7];
-          const chord = { root, label: third === 4 ? 'מז׳ור' : 'מינור' };
+          const chord = { root, quality };
           for (const [index, group] of groups.entries()) {
             if (pitches[2] <= LAST) group.push({ ...chord, inversion: index, pitches: [...pitches] });
             if (index < 2) pitches.push(pitches.shift() + 12);
@@ -393,17 +480,46 @@
         }
       }
       if (level === 'basic') {
-        const distinct = new Map(shuffle(groups[0]).map(chord => [`${pitchClass(chord.root)}-${chord.label}`, chord]));
+        const distinct = new Map(shuffle(groups[0]).map(chord => [`${pitchClass(chord.root)}-${chord.quality}`, chord]));
         return [...distinct.values()].slice(0, TOTAL);
       }
       // Include root position and both inversions in every professional test.
       return shuffle(groups.flatMap((group, index) => shuffle(group).slice(0, index === 0 ? 4 : 3)));
     }
 
+    function describeAnswer(question) {
+      if (state.mode !== 'chords') {
+        const [note] = question.pitches;
+        return localizedNote(keySpellings[pitchClass(note)], language, octave(note));
+      }
+      const { root, quality, inversion, pitches } = question;
+      const professional = state.level === 'pro';
+      const rootName = roots[quality][pitchClass(root)];
+      const rootLetter = noteLetters.en.indexOf(rootName[0]);
+      const chordTones = pitches.map(note => {
+        const distance = pitchClass(note - root + 12);
+        const degree = distance === 0 ? 0 : distance === thirds[quality] ? 2 : 4;
+        const letter = (rootLetter + degree) % 7;
+        const accidental = (pitchClass(note) - naturalPitches[letter] + 18) % 12 - 6;
+        const suffix = accidental < 0 ? '♭'.repeat(-accidental) : '♯'.repeat(accidental);
+        return localizedNote(noteLetters.en[letter] + suffix, language, professional ? octave(note - accidental) : undefined);
+      });
+      const position = professional ? ` · ${t(inversions[inversion])}` : '';
+      return `${localizedNote(rootName, language)} ${t(quality)}${position} (${chordTones.join(' · ')})`;
+    }
+
     function currentQuestion() { return state.questions[state.index]; }
-    function feedback(message, kind = '') {
-      $('feedback').textContent = message;
-      $('feedback').dataset.kind = kind;
+    function renderFeedback() {
+      const target = state.phase === 'idle' ? 'setup-feedback' : 'feedback';
+      const text = message ? t(message) : '';
+      $(target).textContent = state.phase === 'answer' ? `${text} ${describeAnswer(currentQuestion())}` : text;
+      $(target).dataset.kind = messageKind;
+    }
+
+    function feedback(key = '', kind = '') {
+      message = key;
+      messageKind = kind;
+      renderFeedback();
     }
 
     function clearTimers() {
@@ -416,7 +532,7 @@
       stopVoices();
       selected.clear();
       state = { mode, level, phase: 'idle' };
-      feedback('בחרו רמה והתחילו לשחק.');
+      feedback();
       render();
     }
 
@@ -427,8 +543,12 @@
       const active = phase === 'question' || phase === 'answer';
       const whiteOnly = active && !chords && level === 'basic';
       const round = active ? state.index + 1 : state.completed ?? 0;
-      $('mode-title').textContent = modes[mode].title;
-      $('instructions').textContent = modes[mode].hint;
+      const difficultyDetail = t(chords ? level === 'basic' ? 'basicChords' : 'proChords' : level === 'basic' ? 'whiteOnly' : 'allKeys');
+      $('setup').hidden = phase !== 'idle';
+      $('game').hidden = phase === 'idle';
+      $('level-detail').textContent = chords ? `${difficultyDetail} ${t('chordLimits')}` : difficultyDetail;
+      $('mode-title').textContent = t(mode);
+      $('instructions').textContent = `${t(level)} · ${difficultyDetail}`;
       $('round').textContent = `${round} / ${TOTAL}`;
       $('progress').value = state.completed ?? 0;
       $('score-stat').hidden = practice;
@@ -436,19 +556,17 @@
       $('attempt-stat').hidden = mode === 'notes';
       $('attempts').textContent = chords ? `${state.attempts ?? 0} / ${CHORD_ATTEMPTS}` : state.totalAttempts ?? 0;
       $('timer-stat').hidden = !chords || phase === 'done';
-      $('levels').hidden = active || phase === 'loading';
-      $('start').hidden = active || phase === 'loading';
-      $('start').textContent = phase === 'done' ? 'משחק נוסף' : 'התחלת משחק';
       $('stop').hidden = !active && phase !== 'loading';
+      $('again').hidden = phase !== 'done';
+      $('game-menu').hidden = phase !== 'done';
       $('replay').hidden = phase !== 'question';
       $('check').hidden = !chords || phase !== 'question';
       $('check').disabled = selected.size !== 3;
+      $('clear').hidden = !chords || phase !== 'question';
+      $('clear').disabled = selected.size === 0;
       $('next').hidden = phase !== 'answer' || chords;
-      $('next').textContent = state.index === TOTAL - 1 ? 'לתוצאות' : 'לסיבוב הבא';
-      $('keyboard-hint').textContent = chords && (phase === 'question' || phase === 'idle')
-        ? level === 'basic' ? 'בסיסית · שלושת התווים מתקבלים בכל אוקטבה זמינה.' : 'מקצועית · יש לזהות את הקלידים המדויקים, כולל היפוכים.'
-        : phase === 'idle' ? level === 'basic' ? 'במשחק ברמה בסיסית משתתפים הקלידים הלבנים.' : 'ברמה מקצועית משתתפים הקלידים הלבנים והשחורים.'
-        : whiteOnly ? 'בסיסית · קלידים לבנים.' : phase === 'done' ? 'אפשר לנגן חופשי על המקלדת.' : '';
+      $('next').textContent = t(state.index === TOTAL - 1 ? 'results' : 'next');
+      $('keyboard-hint').textContent = phase === 'done' ? t('freePlay') : '';
       $('summary').hidden = phase !== 'done';
       $('piano').classList.toggle('white-only', whiteOnly);
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
@@ -473,7 +591,7 @@
       const remaining = Math.max(0, Math.ceil((state.deadline - performance.now()) / 1000));
       showTime(remaining);
       if (remaining > 0) return false;
-      reveal(false, 'הזמן הסתיים.');
+      reveal(false, 'timeUp');
       return true;
     }
 
@@ -481,7 +599,7 @@
       selected.clear();
       Object.assign(state, { phase: 'question', attempts: 0, wrongNote: undefined });
       const chord = state.mode === 'chords';
-      feedback(chord ? 'בחרו את שלושת הצלילים ששמעתם.' : 'איזה קליד נשמע?');
+      feedback(chord ? 'pickChord' : 'pickNote');
       sound(state.samples, currentQuestion().pitches, chord ? 1.65 : 1.05);
       if (chord) {
         state.deadline = performance.now() + CHORD_TIME;
@@ -489,7 +607,7 @@
         timerId = setInterval(checkDeadline, 100);
       }
       render();
-      $('replay').focus();
+      $('replay').focus({ preventScroll: true });
     }
 
     async function startGame() {
@@ -499,8 +617,9 @@
       };
       state = session;
       selected.clear();
-      feedback('טוען את דגימות השמע…');
+      feedback('loading');
       render();
+      window.scrollTo(0, 0);
       $('stop').focus();
       try {
         const samples = await prepareAudio(session.instrument);
@@ -510,7 +629,7 @@
       } catch {
         if (state !== session) return;
         reset(session.mode, session.level);
-        feedback('טעינת דגימות השמע נכשלה. נסו להתחיל שוב.', 'bad');
+        feedback('loadFailed', 'bad');
         $('start').focus();
       }
     }
@@ -528,52 +647,51 @@
     function finishGame() {
       clearTimers();
       stopVoices();
+      state = { ...state, phase: 'done', wrongNote: undefined };
+      selected.clear();
+      feedback();
+      renderSummary();
+      render();
+      $('summary-title').focus();
+    }
+
+    function renderSummary() {
       const { mode, level, instrument, completed, score, firstTry, totalAttempts } = state;
       const practice = mode === 'practice';
       const gradedCorrect = practice ? firstTry : score;
       const percent = completed ? `${Math.round(gradedCorrect / completed * 100)}%` : '—';
       const stats = [
-        ['ציון', percent],
-        ['סיבובים שהושלמו', `${completed} / ${TOTAL}`],
-        [practice ? 'זוהו בניסיון הראשון' : 'תשובות נכונות', completed ? `${gradedCorrect} / ${completed}` : '0'],
-        ['ניסיונות בסך הכול', totalAttempts]
+        ['score', percent],
+        ['roundsCompleted', `${completed} / ${TOTAL}`],
+        [practice ? 'firstTry' : 'correctAnswers', completed ? `${gradedCorrect} / ${completed}` : '0'],
+        ['totalAttempts', totalAttempts]
       ];
       $('summary-stats').replaceChildren(...stats.map(([label, value]) => {
         const row = document.createElement('div');
         const term = document.createElement('dt');
         const detail = document.createElement('dd');
         const number = document.createElement('bdi');
-        term.textContent = label;
+        term.textContent = t(label);
         number.textContent = value;
         detail.append(number);
         row.append(term, detail);
         return row;
       }));
-      const completion = completed === TOTAL ? 'כל הסיבובים הושלמו' : 'סיום מוקדם';
-      const difficulty = level === 'basic' ? 'רמה בסיסית' : 'רמה מקצועית';
-      $('summary-context').textContent = `${completion} · ${difficulty} · ${instruments[instrument].title}`;
-      state = { ...state, phase: 'done', wrongNote: undefined };
-      selected.clear();
-      feedback('');
-      render();
-      $('summary-title').focus();
+      const completion = t(completed === TOTAL ? 'completed' : 'endedEarly');
+      $('summary-context').textContent = `${completion} · ${t(level)} · ${t(instrument)}`;
     }
 
-    function reveal(correct, message) {
+    function reveal(correct, feedbackKey) {
       clearTimers();
       const question = currentQuestion();
       const chords = state.mode === 'chords';
       const basicMatch = chords && state.level === 'basic' && correct;
-      const noteLabel = chords && state.level === 'basic' ? name : fullName;
-      const labels = question.pitches.map(noteLabel).join(' · ');
-      const position = chords && state.level === 'pro' ? ` · ${['מצב יסודי', 'היפוך ראשון', 'היפוך שני'][question.inversion]}` : '';
-      const answer = chords ? `${name(question.root)} ${question.label}${position} (${labels})` : labels;
       state.phase = 'answer';
       state.revealed = basicMatch ? [...new Set([...question.pitches, ...selected])] : question.pitches;
       state.completed++;
       if (correct) state.score++;
       if (correct && state.attempts === 1) state.firstTry++;
-      feedback(`${message} ${answer}`, correct ? 'good' : 'bad');
+      feedback(feedbackKey, correct ? 'good' : 'bad');
       render();
       if (chords) {
         sound(state.samples, question.pitches, 1.55);
@@ -591,10 +709,10 @@
       const correct = chosen.size === answers.size && [...chosen].every(note => answers.has(note));
       state.attempts++;
       state.totalAttempts++;
-      if (correct) reveal(true, 'נכון!');
-      else if (state.attempts === CHORD_ATTEMPTS) reveal(false, 'תם מספר הניסיונות.');
+      if (correct) reveal(true, 'correct');
+      else if (state.attempts === CHORD_ATTEMPTS) reveal(false, 'attemptsUp');
       else {
-        feedback('האקורד שונה. אפשר לשנות את בחירת הקלידים ולנסות שוב.', 'bad');
+        feedback('retryChord', 'bad');
         render();
       }
     }
@@ -610,7 +728,7 @@
           const samples = await prepareAudio(instrument);
           if (state === clickedState && instrument === $('instrument').value) sound(samples, [note], 0.65);
         } catch {
-          if (state === clickedState) feedback('טעינת דגימות השמע נכשלה. נסו שוב.', 'bad');
+          if (state === clickedState) feedback('loadFailed', 'bad');
         }
         return;
       }
@@ -621,7 +739,7 @@
         if (selected.has(note)) selected.delete(note);
         else if (selected.size < 3) selected.add(note);
         else {
-          feedback('בטלו בחירה של קליד כדי לבחור קליד אחר.');
+          feedback('tooManyKeys');
           return;
         }
         sound(state.samples, [note], 0.65);
@@ -632,7 +750,7 @@
       if (selected.has(note)) {
         selected.clear();
         state.wrongNote = undefined;
-        feedback('הבחירה בוטלה. בחרו קליד כדי לנסות שוב.');
+        feedback('noteCleared');
         render();
         return;
       }
@@ -641,11 +759,11 @@
       state.attempts++;
       state.totalAttempts++;
       const correct = currentQuestion().pitches[0] === note;
-      if (correct) reveal(true, 'נכון!');
-      else if (state.mode === 'notes') reveal(false, 'לא נכון. הצליל היה');
+      if (correct) reveal(true, 'correct');
+      else if (state.mode === 'notes') reveal(false, 'wrongNote');
       else {
         state.wrongNote = note;
-        feedback('עדיין לא. נסו קליד אחר.', 'bad');
+        feedback('retryNote', 'bad');
         render();
       }
     }
@@ -682,31 +800,40 @@
     for (const button of levelButtons) button.addEventListener('click', () => {
       const level = button.dataset.level;
       savedLevels[state.mode] = level;
-      if (state.phase === 'done') {
-        state.level = level;
-        render();
-      } else if (state.level !== level) reset(state.mode, level);
+      if (state.level !== level) reset(state.mode, level);
     });
     $('start').addEventListener('click', startGame);
+    $('again').addEventListener('click', startGame);
+    $('game-menu').addEventListener('click', () => {
+      reset(state.mode, savedLevels[state.mode]);
+      $('setup-title').focus();
+    });
     $('stop').addEventListener('click', finishGame);
     $('replay').addEventListener('click', () => {
       if (state.mode === 'chords' && checkDeadline()) return;
       sound(state.samples, currentQuestion().pitches, state.mode === 'chords' ? 1.65 : 1.05);
     });
     $('check').addEventListener('click', checkChord);
+    $('clear').addEventListener('click', () => {
+      if (state.phase !== 'question' || state.mode !== 'chords' || checkDeadline()) return;
+      selected.clear();
+      feedback('keysCleared');
+      render();
+      keys.get(FIRST).focus({ preventScroll: true });
+    });
     $('next').addEventListener('click', advance);
     for (const dialog of ['settings', 'about']) $(`open-${dialog}`).addEventListener('click', () => $(dialog).showModal());
 
     function renderKeyLabels() {
       const style = $('key-labels').value;
-      const english = style === 'en';
+      const labelLanguage = style === 'none' ? language : style;
       for (const [note, key] of keys) {
         const label = key.querySelector('span');
-        const written = english ? englishNames[pitchClass(note)] : name(note);
-        key.setAttribute('aria-label', english ? `${written}${octave(note)}` : fullName(note));
-        key.lang = english ? 'en' : 'he';
+        const spelling = keySpellings[pitchClass(note)];
+        key.setAttribute('aria-label', localizedNote(spelling, labelLanguage, octave(note)));
+        key.lang = labelLanguage;
         label.hidden = style === 'none';
-        label.textContent = written;
+        label.textContent = localizedNote(spelling, labelLanguage);
         if (pitchClass(note) === 0) {
           const number = document.createElement('small');
           number.textContent = octave(note);
@@ -717,27 +844,43 @@
 
     function updateInstrumentHint() {
       const active = ['loading', 'question', 'answer'].includes(state.phase);
-      $('instrument-hint').textContent = active && state.instrument !== $('instrument').value
-        ? 'הבחירה תחול במשחקון הבא. אפשר להאזין לדוגמה כעת.' : '';
+      const hint = previewStatus || (active && state.instrument !== $('instrument').value ? 'nextInstrument' : '');
+      $('instrument-hint').textContent = hint ? t(hint) : '';
+    }
+
+    function renderLanguage() {
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
+      document.title = t('title');
+      for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t(node.dataset.copy);
+      for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', t(node.dataset.aria));
+      renderKeyLabels();
+      updateInstrumentHint();
+      renderFeedback();
+      if (state.phase === 'done') renderSummary();
+      render();
     }
 
     async function previewInstrument() {
       const request = ++previewRequest;
       const instrument = $('instrument').value;
-      $('instrument-hint').textContent = 'טוען דוגמה…';
+      previewStatus = 'loadingPreview';
+      updateInstrumentHint();
       try {
         const samples = await prepareAudio(instrument);
         if (request !== previewRequest || !$('settings').open) return;
         sound(samples, [60, 64, 67], 1.6);
+        previewStatus = '';
         updateInstrumentHint();
       } catch {
-        if (request === previewRequest && $('settings').open) $('instrument-hint').textContent = 'טעינת הדוגמה נכשלה. נסו שוב.';
+        if (request !== previewRequest || !$('settings').open) return;
+        previewStatus = 'previewFailed';
+        updateInstrumentHint();
       }
     }
 
     const savedLabels = readPreference('key-labels', 'none');
     $('key-labels').value = ['none', 'he', 'en'].includes(savedLabels) ? savedLabels : 'none';
-    renderKeyLabels();
     $('key-labels').addEventListener('change', () => {
       savePreference('key-labels', $('key-labels').value);
       renderKeyLabels();
@@ -746,13 +889,18 @@
     $('instrument').value = Object.hasOwn(instruments, savedInstrument) ? savedInstrument : 'acoustic';
     $('instrument').addEventListener('change', () => {
       previewRequest++;
+      previewStatus = '';
       savePreference('instrument', $('instrument').value);
       updateInstrumentHint();
     });
     $('preview-instrument').addEventListener('click', previewInstrument);
     $('open-settings').addEventListener('click', updateInstrumentHint);
-    $('settings').addEventListener('close', () => { previewRequest++; });
+    $('settings').addEventListener('close', () => {
+      previewRequest++;
+      previewStatus = '';
+    });
     const savedTheme = readPreference('theme', 'violet');
+    const themes = [...$('theme').options].map(option => option.value);
     $('theme').value = themes.includes(savedTheme) ? savedTheme : 'violet';
     document.documentElement.dataset.theme = $('theme').value;
     $('theme').addEventListener('change', () => {
@@ -764,7 +912,13 @@
       setVolume();
       savePreference('volume', $('volume').value);
     });
-    reset('practice', 'basic');
+    $('language').value = language;
+    $('language').addEventListener('change', () => {
+      language = $('language').value;
+      savePreference('language', language);
+      renderLanguage();
+    });
+    renderLanguage();
   </script>
 </body>
 </html>
