@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="violet">
+<html lang="he" dir="rtl" data-theme="violet">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Musical Ear Training</title>
-  <meta name="description" content="Train your ear with note practice, a note test, and a chord test at two difficulty levels.">
+  <title>שמיעה מוזיקלית</title>
+  <meta name="description" content="תרגול שמיעה מוזיקלית עם מבחני תווים ואקורדים ומבחן לזיהוי חמישה תווים שנוגנו יחד.">
   <link rel="canonical" href="https://avivmatsa-code.github.io/games/ear-training/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="he_IL">
   <meta property="og:title" content="שמיעה מוזיקלית">
-  <meta property="og:description" content="תרגול צלילים ואקורדים על מקלדת פסנתר">
+  <meta property="og:description" content="תרגול צלילים ואקורדים ומבחן לזיהוי חמישה תווים שנוגנו יחד">
   <meta property="og:url" content="https://avivmatsa-code.github.io/games/ear-training/">
   <meta property="og:image" content="https://avivmatsa-code.github.io/games/ear-training/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -51,31 +51,52 @@
     [hidden] { display: none !important; }
     body {
       margin: 0; color: var(--ink); min-height: 100vh;
-      background: radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 54rem), var(--bg);
+      background:
+        radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 54rem),
+        radial-gradient(ellipse at 8% 82%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 47rem),
+        radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.5px) 0 0 / 24px 24px,
+        var(--bg);
     }
     body::before, body::after {
       content: ''; position: fixed; z-index: 0; pointer-events: none;
       width: min(48vw, 36rem); height: min(48vw, 36rem); border-radius: 50%;
-      color: var(--accent); opacity: .11;
-      background: repeating-radial-gradient(circle, transparent 0 14px, currentColor 15px 16px, transparent 17px 27px);
+      color: var(--accent); opacity: .23;
+      background: repeating-radial-gradient(circle, transparent 0 12px, currentColor 13px 14px, transparent 15px 24px);
       mask-image: radial-gradient(circle, #000 15%, transparent 72%);
     }
-    body::before { top: -13vw; right: -18vw; }
-    body::after { bottom: -15vw; left: -14vw; }
+    body::before { top: -9vw; right: -11vw; }
+    body::after { bottom: -10vw; left: -8vw; }
     button, select { font: inherit; }
     button { cursor: pointer; touch-action: manipulation; }
     button:disabled { cursor: default; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     a { color: var(--accent); }
     .shell { position: relative; z-index: 1; width: min(100% - 32px, 980px); margin-inline: auto; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); }
     .brand { display: flex; gap: 9px; align-items: center; font-weight: 700; }
     .mark { display: grid; place-items: center; width: 34px; height: 34px; color: var(--on-accent); background: var(--accent); border-radius: 10px; font-size: 23px; }
     .toolbar, .actions, .levels { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .button { min-height: 42px; border-radius: 10px; padding: 8px 14px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-weight: 700; }
-    .button:hover:not(:disabled) { border-color: var(--accent); }
+    .button, .mode {
+      --button-top: color-mix(in srgb, var(--raised) 90%, #fff);
+      --button-edge: color-mix(in srgb, var(--line) 70%, #14101e);
+      background: linear-gradient(165deg, var(--button-top), var(--raised) 78%); color: var(--ink);
+      border: 1px solid var(--line); box-shadow: inset 0 1px #ffffff26, 0 3px var(--button-edge), 0 6px 12px #100d1c30;
+      transition: transform 100ms, box-shadow 100ms, border-color 100ms;
+    }
+    .button { min-height: 42px; border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+    .button:hover:not(:disabled), .mode:hover { border-color: var(--accent); }
+    .button:active:not(:disabled), .mode:active { transform: translateY(2px); box-shadow: inset 0 1px #ffffff1f, 0 1px var(--button-edge); }
     .button:disabled { opacity: .55; }
-    .primary, .button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .primary, .button[aria-pressed="true"] {
+      --button-edge: color-mix(in srgb, var(--accent) 58%, #211432);
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 86%, #fff), var(--accent) 70%);
+      color: var(--on-accent); border-color: var(--accent);
+    }
+    .language-switch { display: inline-flex; align-items: center; gap: 4px; padding-inline: 8px; font-size: .76rem; white-space: nowrap; }
+    .language-switch span { padding: 2px 4px; color: var(--muted); }
+    [lang="he"] .language-switch [data-lang="he"], [lang="en"] .language-switch [data-lang="en"] {
+      border-radius: 4px; color: var(--on-accent); background: var(--accent);
+    }
     main { padding: clamp(24px, 5vw, 55px) 0 30px; }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(2rem, 5vw, 3.65rem); letter-spacing: -.035em; }
@@ -84,12 +105,18 @@
     .intro p { margin-top: 6px; }
     .setup { padding: clamp(18px, 4vw, 36px); }
     .setup .intro { margin-bottom: 22px; }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
-    .mode { min-height: 76px; text-align: start; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 13px; padding: 13px; }
-    .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--raised); box-shadow: inset 0 -3px var(--accent); }
+    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
+    .mode { min-height: 76px; text-align: start; border-radius: 13px; padding: 13px; }
+    .mode[aria-pressed="true"] { --button-edge: var(--accent); border-color: var(--accent); }
     .mode strong { display: block; font-size: 1.03rem; }
     .mode small { display: block; margin-top: 3px; color: var(--muted); }
-    .board { border: 1px solid var(--line); background: var(--panel); border-radius: 20px; padding: clamp(12px, 3vw, 25px); box-shadow: 0 20px 48px #08071135, inset 0 1px #ffffff09; }
+    .board, dialog {
+      background:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 56%),
+        repeating-linear-gradient(142deg, transparent 0 22px, color-mix(in srgb, var(--accent) 8%, transparent) 23px 24px, transparent 25px 42px),
+        var(--panel);
+    }
+    .board { border: 1px solid var(--line); border-radius: 20px; padding: clamp(12px, 3vw, 25px); box-shadow: 0 20px 48px #08071135, inset 0 1px #ffffff09; }
     .board-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .board-head .hint { margin-top: 5px; }
     .stats { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -159,17 +186,27 @@
     .summary dt { color: var(--muted); font-size: .81rem; }
     .summary dd { margin: 3px 0 0; font-weight: bold; font-variant-numeric: tabular-nums; }
     .end-game { margin-inline-start: auto; }
-    dialog { width: min(92vw, 430px); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 23px; }
+    dialog { width: min(92vw, 470px); color: var(--ink); border: 1px solid var(--line); border-radius: 17px; padding: 23px; }
     dialog::backdrop { background: #080915b8; }
     dialog p, dialog label { display: block; margin: 12px 0; line-height: 1.55; }
     dialog .hint { font-size: .85rem; margin: 6px 0 10px; }
     select, input[type="range"] { accent-color: var(--accent); }
     select { display: block; width: 100%; padding: 8px; margin-top: 5px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--raised); }
     input[type="range"] { display: block; width: 100%; }
+    .theme-fieldset { min-width: 0; margin: 12px 0; padding: 0; border: 0; }
+    .theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
+    .theme-option {
+      display: flex; align-items: center; gap: 7px; min-height: 38px; margin: 0; padding: 5px 7px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--raised); cursor: pointer; font-size: .87rem;
+    }
+    .theme-option:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+    .theme-option input { margin: 0; accent-color: var(--accent); }
+    .swatch { width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%; background: var(--swatch); border: 1px solid #1116; box-shadow: inset 0 1px #ffffff55; }
     @media (max-width: 520px) {
       .shell { width: calc(100% - 20px); }
       header { padding: 10px 0; }
-      .modes { grid-template-columns: 1fr; gap: 7px; }
+      header .button { padding-inline: 8px; }
+      .modes { grid-template-columns: repeat(2, 1fr); gap: 9px; }
       .mode { min-height: 52px; padding: 9px 12px; }
       .mode strong { font-size: .91rem; }
       .mode small { font-size: .71rem; }
@@ -192,13 +229,14 @@
       .feedback { margin-block: 5px 7px; }
       .piano { height: clamp(160px, 46dvh, 235px); }
     }
-    @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .key, .button, .mode { transition: none; } }
   </style>
 </head>
 <body>
   <header class="shell">
     <div class="brand"><span class="mark" aria-hidden="true">♪</span><span data-copy="title">Musical Ear Training</span></div>
     <div class="toolbar">
+      <button class="button language-switch" id="language-switch" dir="ltr"><span data-lang="en" aria-hidden="true">EN</span><span aria-hidden="true">/</span><span data-lang="he" aria-hidden="true">HE</span></button>
       <button class="button" id="open-settings" data-copy="settings">Settings</button>
       <button class="button" id="open-about" data-copy="about">About</button>
     </div>
@@ -213,6 +251,7 @@
         <button class="mode" data-mode="practice" aria-pressed="true"><strong data-copy="practice">Note Practice</strong><small data-copy="practiceBlurb">Unlimited attempts</small></button>
         <button class="mode" data-mode="notes" aria-pressed="false"><strong data-copy="notes">Note Test</strong><small data-copy="notesBlurb">One attempt per round</small></button>
         <button class="mode" data-mode="chords" aria-pressed="false"><strong data-copy="chords">Chord Test</strong><small data-copy="chordsBlurb">Major and minor triads</small></button>
+        <button class="mode" data-mode="perfect" aria-pressed="false"><strong data-copy="perfect" lang="en">Perfect Pitch Test</strong><small data-copy="perfectBlurb">Five notes played together</small></button>
       </div>
       <div class="levels" role="group" data-aria="difficulty" aria-describedby="level-detail">
         <button class="button" data-level="basic" data-copy="basic" aria-pressed="true">Basic</button>
@@ -235,7 +274,7 @@
       <progress id="progress" max="10" value="0" data-aria="roundsCompleted"></progress>
       <div class="actions">
         <button class="button primary" id="replay" data-copy="replay" hidden>♪ Replay</button>
-        <button class="button" id="check" data-copy="check" hidden>Check chord</button>
+        <button class="button" id="check" hidden>Check chord</button>
         <button class="button" id="clear" data-copy="clear" hidden>Clear keys</button>
         <button class="button" id="next" hidden></button>
         <button class="button end-game" id="stop" data-copy="stop" hidden>End game</button>
@@ -257,7 +296,17 @@
   <dialog id="settings" aria-labelledby="settings-title">
     <h2 id="settings-title" data-copy="settings">Settings</h2>
     <label><span data-copy="language">Interface language</span><select id="language"><option value="en" lang="en">English</option><option value="he" lang="he">עברית</option></select></label>
-    <label><span data-copy="theme">Color theme</span><select id="theme"><option value="violet" data-copy="violet">Violet</option><option value="teal" data-copy="teal">Teal</option><option value="light" data-copy="light">Lavender Light</option><option value="amber" data-copy="amber">Amber</option><option value="blue" data-copy="blue">Midnight Blue</option><option value="rose" data-copy="rose">Rose Light</option></select></label>
+    <fieldset id="theme" class="theme-fieldset">
+      <legend data-copy="theme">Color theme</legend>
+      <div class="theme-options">
+        <label class="theme-option"><input type="radio" name="theme" value="violet"><span class="swatch" style="--swatch:#b9a7ff" aria-hidden="true"></span><span data-copy="violet">Violet</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="teal"><span class="swatch" style="--swatch:#82e4d7" aria-hidden="true"></span><span data-copy="teal">Teal</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="light"><span class="swatch" style="--swatch:#6242b1" aria-hidden="true"></span><span data-copy="light">Lavender Light</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="amber"><span class="swatch" style="--swatch:#fac27a" aria-hidden="true"></span><span data-copy="amber">Amber</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="blue"><span class="swatch" style="--swatch:#9bc8ff" aria-hidden="true"></span><span data-copy="blue">Midnight Blue</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="rose"><span class="swatch" style="--swatch:#953852" aria-hidden="true"></span><span data-copy="rose">Rose Light</span></label>
+      </div>
+    </fieldset>
     <label><span data-copy="keyLabels">Key labels</span><select id="key-labels"><option value="none" data-copy="blankKeys">Blank keys</option><option value="he" data-copy="heKeys">Hebrew note names</option><option value="en" data-copy="enKeys">English note names</option></select></label>
     <label><span data-copy="instrument">Instrument</span><select id="instrument"><option value="acoustic" data-copy="acoustic">Acoustic piano</option><option value="electric" data-copy="electric">Electric piano</option><option value="organ" data-copy="organ">Organ</option></select></label>
     <button class="button" id="preview-instrument" data-copy="preview">♪ Play sample</button>
@@ -278,6 +327,8 @@
     const TOTAL = 10;
     const CHORD_TIME = 30_000;
     const CHORD_ATTEMPTS = 5;
+    const PERFECT_NOTES = 5;
+    const selectionSizes = { chords: 3, perfect: PERFECT_NOTES };
     const FIRST = 57;
     const LAST = 76;
     const notes = Array.from({ length: LAST - FIRST + 1 }, (_, index) => FIRST + index);
@@ -286,6 +337,7 @@
       chooseGame: ['Choose a game and difficulty.', 'בחרו משחקון ורמת קושי.'],
       gameModes: ['Game modes', 'מצבי משחק'], difficulty: ['Difficulty', 'רמת קושי'],
       practice: ['Note Practice', 'תרגול צלילים'], notes: ['Note Test', 'מבחן צלילים'], chords: ['Chord Test', 'מבחן אקורדים'],
+      perfect: ['Perfect Pitch Test', 'Perfect Pitch Test'], perfectBlurb: ['Five notes played together', 'זיהוי חמישה תווים שנוגנו יחד'],
       practiceBlurb: ['Unlimited attempts', 'ניסיונות ללא הגבלה'], notesBlurb: ['One attempt per round', 'ניסיון אחד בכל סיבוב'],
       chordsBlurb: ['Major and minor triads', 'אקורדים משולשים מז׳וריים ומינוריים'],
       basic: ['Basic', 'בסיסית'], pro: ['Professional', 'מקצועית'],
@@ -293,9 +345,10 @@
       basicChords: ['Match the three notes in any available octave.', 'זהו את שלושת התווים בכל אוקטבה זמינה.'],
       proChords: ['Match the exact pitches, including inversions.', 'זהו את הקלידים המדויקים, כולל היפוכים.'],
       chordLimits: ['Five attempts or 30 seconds per chord.', 'עד חמישה ניסיונות או 30 שניות לאקורד.'],
+      perfectRules: ['Identify five exact pitches in one attempt per round.', 'זהו חמישה קלידים מדויקים בניסיון אחד בכל סיבוב.'],
       start: ['Start game', 'התחלת משחקון'], stop: ['End game', 'סיום משחקון'], again: ['Play again', 'משחק נוסף'],
       gameMenu: ['Game menu', 'בחירת משחקון'], replay: ['♪ Replay', '♪ השמעה חוזרת'], next: ['Next round', 'לסיבוב הבא'],
-      check: ['Check chord', 'בדיקת אקורד'], clear: ['Clear keys', 'ניקוי קלידים'], results: ['See results', 'לתוצאות'],
+      check: ['Check chord', 'בדיקת אקורד'], checkNotes: ['Check notes', 'בדיקת תווים'], clear: ['Clear keys', 'ניקוי קלידים'], results: ['See results', 'לתוצאות'],
       round: ['Round', 'סיבוב'], correctCount: ['Correct', 'נכונות'], attempts: ['Attempts', 'ניסיונות'], time: ['Time', 'זמן'],
       keyboard: ['Piano keyboard', 'מקלדת פסנתר'], roundsCompleted: ['Rounds completed', 'סיבובים שהושלמו'],
       summary: ['Game summary', 'סיכום המשחקון'], score: ['Score', 'ציון'], firstTry: ['Found on first attempt', 'זוהו בניסיון הראשון'],
@@ -303,6 +356,7 @@
       completed: ['All rounds completed', 'כל הסיבובים הושלמו'], endedEarly: ['Ended early', 'סיום מוקדם'],
       loading: ['Loading instrument samples…', 'טוען את דגימות השמע…'], loadFailed: ['Could not load the samples. Try again.', 'טעינת דגימות השמע נכשלה. נסו שוב.'],
       pickNote: ['Which key did you hear?', 'איזה קליד נשמע?'], pickChord: ['Select the three notes you heard.', 'בחרו את שלושת הצלילים ששמעתם.'],
+      pickFive: ['Select the five keys you heard.', 'בחרו את חמשת הקלידים ששמעתם.'], wrongFive: ['Incorrect. The notes were', 'לא נכון. התווים היו'],
       freePlay: ['Play freely on the keyboard.', 'אפשר לנגן חופשי על המקלדת.'],
       timeUp: ['Time’s up.', 'הזמן הסתיים.'], correct: ['Correct!', 'נכון!'], wrongNote: ['Incorrect. The note was', 'לא נכון. הצליל היה'],
       retryNote: ['Try a different key.', 'עדיין לא. נסו קליד אחר.'], noteCleared: ['Selection cleared. Try another key.', 'הבחירה בוטלה. בחרו קליד כדי לנסות שוב.'],
@@ -312,6 +366,7 @@
       major: ['major', 'מז׳ור'], minor: ['minor', 'מינור'], rootPosition: ['root position', 'מצב יסודי'],
       firstInversion: ['first inversion', 'היפוך ראשון'], secondInversion: ['second inversion', 'היפוך שני'],
       settings: ['Settings', 'הגדרות'], about: ['About', 'אודות'], language: ['Interface language', 'שפת הממשק'], theme: ['Color theme', 'ערכת צבעים'],
+      switchLanguage: ['Switch to Hebrew', 'מעבר לאנגלית'],
       violet: ['Violet', 'סגול כהה'], teal: ['Teal', 'טורקיז כהה'], light: ['Lavender Light', 'לבנדר בהיר'],
       amber: ['Amber', 'ענבר'], blue: ['Midnight Blue', 'כחול לילה'], rose: ['Rose Light', 'ורוד בהיר'],
       keyLabels: ['Key labels', 'כיתוב על הקלידים'], blankKeys: ['Blank keys', 'מקלדת חלקה'], enKeys: ['English note names', 'שמות באנגלית'], heKeys: ['Hebrew note names', 'שמות בעברית'],
@@ -348,7 +403,7 @@
       }
     };
     const $ = id => document.getElementById(id);
-    let language = readPreference('language', 'en') === 'he' ? 'he' : 'en';
+    let language = readPreference('language', 'he') === 'en' ? 'en' : 'he';
     const t = key => copy[key][language === 'he' ? 1 : 0];
     const isBlack = note => blackNotes.has(note % 12);
     const whiteNotes = notes.filter(note => !isBlack(note));
@@ -364,7 +419,7 @@
     const modeButtons = [...document.querySelectorAll('[data-mode]')];
     const levelButtons = [...document.querySelectorAll('[data-level]')];
     const selected = new Set();
-    const savedLevels = { practice: 'basic', notes: 'basic', chords: 'basic' };
+    const savedLevels = { practice: 'basic', notes: 'basic', chords: 'basic', perfect: 'basic' };
     const sampleBanks = new Map();
     let state = { mode: 'practice', level: 'basic', phase: 'idle' };
     let message = '';
@@ -463,6 +518,17 @@
     }
 
     function makeQuestions(mode, level) {
+      if (mode === 'perfect') {
+        const pool = level === 'basic' ? whiteNotes : notes;
+        const combinations = new Map();
+        while (combinations.size < TOTAL) {
+          const pitches = shuffle(pool).slice(0, PERFECT_NOTES);
+          if (level === 'pro' && (!pitches.some(isBlack) || pitches.every(isBlack))) continue;
+          pitches.sort((a, b) => a - b);
+          combinations.set(pitches.join(','), { pitches });
+        }
+        return [...combinations.values()];
+      }
       if (mode !== 'chords') {
         const pitches = level === 'basic' ? shuffle(whiteNotes).slice(0, TOTAL)
           : shuffle([...shuffle(whiteNotes).slice(0, 6), ...shuffle(sharpNotes).slice(0, 4)]);
@@ -489,8 +555,7 @@
 
     function describeAnswer(question) {
       if (state.mode !== 'chords') {
-        const [note] = question.pitches;
-        return localizedNote(keySpellings[pitchClass(note)], language, octave(note));
+        return question.pitches.map(note => localizedNote(keySpellings[pitchClass(note)], language, octave(note))).join(' · ');
       }
       const { root, quality, inversion, pitches } = question;
       const professional = state.level === 'pro';
@@ -539,6 +604,8 @@
     function render() {
       const { mode, level, phase } = state;
       const chords = mode === 'chords';
+      const perfect = mode === 'perfect';
+      const selectionSize = selectionSizes[mode];
       const practice = mode === 'practice';
       const active = phase === 'question' || phase === 'answer';
       const whiteOnly = active && !chords && level === 'basic';
@@ -546,23 +613,26 @@
       const difficultyDetail = t(chords ? level === 'basic' ? 'basicChords' : 'proChords' : level === 'basic' ? 'whiteOnly' : 'allKeys');
       $('setup').hidden = phase !== 'idle';
       $('game').hidden = phase === 'idle';
-      $('level-detail').textContent = chords ? `${difficultyDetail} ${t('chordLimits')}` : difficultyDetail;
+      const rules = chords ? t('chordLimits') : perfect ? t('perfectRules') : '';
+      $('level-detail').textContent = rules ? `${difficultyDetail} ${rules}` : difficultyDetail;
       $('mode-title').textContent = t(mode);
+      $('mode-title').lang = perfect ? 'en' : language;
       $('instructions').textContent = `${t(level)} · ${difficultyDetail}`;
       $('round').textContent = `${round} / ${TOTAL}`;
       $('progress').value = state.completed ?? 0;
       $('score-stat').hidden = practice;
       $('score').textContent = state.score ?? 0;
-      $('attempt-stat').hidden = mode === 'notes';
+      $('attempt-stat').hidden = !practice && !chords;
       $('attempts').textContent = chords ? `${state.attempts ?? 0} / ${CHORD_ATTEMPTS}` : state.totalAttempts ?? 0;
       $('timer-stat').hidden = !chords || phase === 'done';
       $('stop').hidden = !active && phase !== 'loading';
       $('again').hidden = phase !== 'done';
       $('game-menu').hidden = phase !== 'done';
       $('replay').hidden = phase !== 'question';
-      $('check').hidden = !chords || phase !== 'question';
-      $('check').disabled = selected.size !== 3;
-      $('clear').hidden = !chords || phase !== 'question';
+      $('check').hidden = !selectionSize || phase !== 'question';
+      $('check').textContent = t(perfect ? 'checkNotes' : 'check');
+      $('check').disabled = selected.size !== selectionSize;
+      $('clear').hidden = !selectionSize || phase !== 'question';
       $('clear').disabled = selected.size === 0;
       $('next').hidden = phase !== 'answer' || chords;
       $('next').textContent = t(state.index === TOTAL - 1 ? 'results' : 'next');
@@ -599,8 +669,9 @@
       selected.clear();
       Object.assign(state, { phase: 'question', attempts: 0, wrongNote: undefined });
       const chord = state.mode === 'chords';
-      feedback(chord ? 'pickChord' : 'pickNote');
-      sound(state.samples, currentQuestion().pitches, chord ? 1.65 : 1.05);
+      const perfect = state.mode === 'perfect';
+      feedback(chord ? 'pickChord' : perfect ? 'pickFive' : 'pickNote');
+      playQuestion();
       if (chord) {
         state.deadline = performance.now() + CHORD_TIME;
         showTime(30);
@@ -608,6 +679,11 @@
       }
       render();
       $('replay').focus({ preventScroll: true });
+    }
+
+    function playQuestion() {
+      const { pitches } = currentQuestion();
+      sound(state.samples, pitches, pitches.length > 1 ? 1.65 : 1.05);
     }
 
     async function startGame() {
@@ -701,15 +777,17 @@
       }
     }
 
-    function checkChord() {
-      if (state.mode !== 'chords' || state.phase !== 'question' || selected.size !== 3 || checkDeadline()) return;
-      const normalize = state.level === 'basic' ? pitchClass : note => note;
+    function checkSelection() {
+      const chords = state.mode === 'chords';
+      if (state.phase !== 'question' || selected.size !== selectionSizes[state.mode] || (chords && checkDeadline())) return;
+      const normalize = chords && state.level === 'basic' ? pitchClass : note => note;
       const answers = new Set(currentQuestion().pitches.map(normalize));
       const chosen = new Set([...selected].map(normalize));
       const correct = chosen.size === answers.size && [...chosen].every(note => answers.has(note));
       state.attempts++;
       state.totalAttempts++;
       if (correct) reveal(true, 'correct');
+      else if (!chords) reveal(false, 'wrongFive');
       else if (state.attempts === CHORD_ATTEMPTS) reveal(false, 'attemptsUp');
       else {
         feedback('retryChord', 'bad');
@@ -734,15 +812,17 @@
       }
       if (state.phase !== 'question') return;
       if (state.mode !== 'chords' && state.level === 'basic' && isBlack(note)) return;
-      if (state.mode === 'chords') {
-        if (checkDeadline()) return;
+      const selectionSize = selectionSizes[state.mode];
+      if (selectionSize) {
+        const chords = state.mode === 'chords';
+        if (chords && checkDeadline()) return;
         if (selected.has(note)) selected.delete(note);
-        else if (selected.size < 3) selected.add(note);
+        else if (selected.size < selectionSize) selected.add(note);
         else {
           feedback('tooManyKeys');
           return;
         }
-        sound(state.samples, [note], 0.65);
+        if (chords) sound(state.samples, [note], 0.65);
         render();
         return;
       }
@@ -811,11 +891,11 @@
     $('stop').addEventListener('click', finishGame);
     $('replay').addEventListener('click', () => {
       if (state.mode === 'chords' && checkDeadline()) return;
-      sound(state.samples, currentQuestion().pitches, state.mode === 'chords' ? 1.65 : 1.05);
+      playQuestion();
     });
-    $('check').addEventListener('click', checkChord);
+    $('check').addEventListener('click', checkSelection);
     $('clear').addEventListener('click', () => {
-      if (state.phase !== 'question' || state.mode !== 'chords' || checkDeadline()) return;
+      if (state.phase !== 'question' || !selectionSizes[state.mode] || (state.mode === 'chords' && checkDeadline())) return;
       selected.clear();
       feedback('keysCleared');
       render();
@@ -852,6 +932,8 @@
       document.documentElement.lang = language;
       document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
       document.title = t('title');
+      $('language').value = language;
+      $('language-switch').setAttribute('aria-label', t('switchLanguage'));
       for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t(node.dataset.copy);
       for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', t(node.dataset.aria));
       renderKeyLabels();
@@ -879,8 +961,8 @@
       }
     }
 
-    const savedLabels = readPreference('key-labels', 'none');
-    $('key-labels').value = ['none', 'he', 'en'].includes(savedLabels) ? savedLabels : 'none';
+    const savedLabels = readPreference('key-labels', 'en');
+    $('key-labels').value = ['none', 'he', 'en'].includes(savedLabels) ? savedLabels : 'en';
     $('key-labels').addEventListener('change', () => {
       savePreference('key-labels', $('key-labels').value);
       renderKeyLabels();
@@ -900,24 +982,27 @@
       previewStatus = '';
     });
     const savedTheme = readPreference('theme', 'violet');
-    const themes = [...$('theme').options].map(option => option.value);
-    $('theme').value = themes.includes(savedTheme) ? savedTheme : 'violet';
-    document.documentElement.dataset.theme = $('theme').value;
-    $('theme').addEventListener('change', () => {
-      document.documentElement.dataset.theme = $('theme').value;
-      savePreference('theme', $('theme').value);
+    const themes = [...$('theme').querySelectorAll('input[name="theme"]')];
+    const selectedTheme = themes.find(option => option.value === savedTheme) ?? themes[0];
+    selectedTheme.checked = true;
+    document.documentElement.dataset.theme = selectedTheme.value;
+    $('theme').addEventListener('change', event => {
+      const value = event.target.value;
+      document.documentElement.dataset.theme = value;
+      savePreference('theme', value);
     });
     $('volume').value = readPreference('volume', '75');
     $('volume').addEventListener('input', () => {
       setVolume();
       savePreference('volume', $('volume').value);
     });
-    $('language').value = language;
-    $('language').addEventListener('change', () => {
-      language = $('language').value;
+    function setLanguage(value) {
+      language = value;
       savePreference('language', language);
       renderLanguage();
-    });
+    }
+    $('language').addEventListener('change', event => setLanguage(event.target.value));
+    $('language-switch').addEventListener('click', () => setLanguage(language === 'he' ? 'en' : 'he'));
     renderLanguage();
   </script>
 </body>
