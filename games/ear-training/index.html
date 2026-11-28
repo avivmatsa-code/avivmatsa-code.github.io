@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>שמיעה מוזיקלית</title>
-  <meta name="description" content="תרגול שמיעה מוזיקלית עם מבחני תווים ואקורדים ומבחן לזיהוי ארבעה עד תשעה תווים שנוגנו יחד.">
+  <meta name="description" content="תרגול שמיעה מוזיקלית עם פסנתר חופשי, מבחני תווים ואקורדים ומבחן לזיהוי ארבעה עד עשרה תווים שנוגנו יחד.">
   <link rel="canonical" href="https://avivmatsa-code.github.io/games/ear-training/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="he_IL">
@@ -75,7 +75,7 @@
     header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--line); }
     .brand { display: flex; gap: 9px; align-items: center; font-weight: 700; }
     .mark { display: grid; place-items: center; width: 34px; height: 34px; color: var(--on-accent); background: var(--accent); border-radius: 10px; font-size: 23px; }
-    .toolbar, .actions, .levels { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .button, .mode {
       --button-top: color-mix(in srgb, var(--raised) 90%, #fff);
       --button-edge: color-mix(in srgb, var(--line) 70%, #14101e);
@@ -105,8 +105,15 @@
     .intro p { margin-top: 6px; }
     .setup { padding: clamp(18px, 4vw, 36px); }
     .setup .intro { margin-bottom: 22px; }
-    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
-    .mode { min-height: 76px; text-align: start; border-radius: 13px; padding: 13px; }
+    .modes { direction: rtl; display: grid; gap: 8px; padding: 0; margin: 0 0 15px; list-style: none; }
+    .mode-row { display: grid; grid-template-columns: minmax(0, 1fr) min(36%, 8.5rem); align-items: center; gap: 10px; }
+    .mode { display: flex; align-items: center; gap: 10px; min-height: 52px; text-align: right; border-radius: 10px; padding: 7px 11px; }
+    .mode-number { display: grid; place-items: center; flex: 0 0 1.6rem; height: 1.6rem; border-radius: 6px; color: var(--accent); background: var(--panel); font-size: .84rem; font-weight: bold; }
+    .mode[aria-pressed="true"] .mode-number { color: var(--on-accent); background: var(--accent); }
+    .mode-copy { min-width: 0; }
+    [lang="en"] .mode-copy { direction: ltr; }
+    .mode-row select { min-inline-size: 0; margin: 0; }
+    [lang="en"] .mode-row select { direction: ltr; }
     .mode[aria-pressed="true"] { --button-edge: var(--accent); border-color: var(--accent); }
     .mode strong { display: block; font-size: 1.03rem; }
     .mode small { display: block; margin-top: 3px; color: var(--muted); }
@@ -124,10 +131,6 @@
     .stat strong { color: var(--ink); font-variant-numeric: tabular-nums; }
     .stat.urgent strong { color: var(--bad); }
     progress { display: block; width: 100%; height: 6px; margin-top: 10px; accent-color: var(--accent); }
-    .levels { margin-top: 10px; }
-    .levels .button { min-height: 36px; }
-    .number-choice { display: block; inline-size: max-content; max-inline-size: 100%; margin-top: 10px; }
-    .number-choice select { inline-size: auto; min-inline-size: 7rem; max-inline-size: 100%; }
     .level-detail { margin-top: 8px; }
     .actions { margin: 12px 0 8px; }
     .feedback { font-weight: 700; min-height: 1.5em; margin-block: 7px 10px; color: var(--muted); line-height: 1.45; }
@@ -213,8 +216,10 @@
       .shell { width: calc(100% - 20px); }
       header { padding: 10px 0; }
       header .button { padding-inline: 8px; }
-      .modes { grid-template-columns: repeat(2, 1fr); gap: 9px; }
-      .mode { min-height: 52px; padding: 9px 12px; }
+      .modes { gap: 7px; }
+      .mode-row { gap: 7px; }
+      .mode { padding: 7px 8px; gap: 6px; }
+      .mode-row select { font-size: .82rem; padding-inline: 5px; }
       .mode strong { font-size: .91rem; }
       .mode small { font-size: .71rem; }
       .black span { font-size: .53rem; }
@@ -232,7 +237,7 @@
       .board-head .hint { margin-top: 2px; }
       .board h2 { font-size: 1.25rem; }
       .board progress { margin-top: 6px; }
-      .levels, .actions { margin-top: 6px; }
+      .actions { margin-top: 6px; }
       .feedback { margin-block: 5px 7px; }
       .piano { height: clamp(160px, 46dvh, 235px); }
     }
@@ -254,24 +259,31 @@
         <h1 id="setup-title" data-copy="title" tabindex="-1">Musical Ear Training</h1>
         <p data-copy="chooseGame">Choose a game and difficulty.</p>
       </div>
-      <div class="modes" role="group" data-aria="gameModes">
-        <button class="mode" data-mode="practice" aria-pressed="true"><strong data-copy="practice">Note Practice</strong><small data-copy="practiceBlurb">Unlimited attempts</small></button>
-        <button class="mode" data-mode="notes" aria-pressed="false"><strong data-copy="notes">Note Test</strong><small data-copy="notesBlurb">One attempt per round</small></button>
-        <button class="mode" data-mode="chords" aria-pressed="false"><strong data-copy="chords">Chord Test</strong><small data-copy="chordsBlurb">Major and minor triads</small></button>
-        <button class="mode" data-mode="perfect" aria-pressed="false"><strong data-copy="perfect">מבחן שמיעה אבסולוטית</strong><small data-copy="perfectBlurb">4–9 תווים שנוגנו יחד</small></button>
-      </div>
-      <div class="levels" id="levels" role="group" data-aria="difficulty" aria-describedby="level-detail">
-        <button class="button" data-level="basic" data-copy="basic" aria-pressed="true">Basic</button>
-        <button class="button" data-level="pro" data-copy="pro" aria-pressed="false">Professional</button>
-      </div>
-      <label class="number-choice" id="pitch-level" hidden>
-        <span data-copy="noteCount">מספר תווים</span>
-        <select id="pitch-count" aria-describedby="level-detail">
-          <option value="4">4</option><option value="5" selected>5</option><option value="6">6</option>
-          <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-          <option value="random" data-copy="randomCount">אקראי (4–9)</option>
-        </select>
-      </label>
+      <ol class="modes" role="list" data-aria="gameModes">
+        <li class="mode-row">
+          <button class="mode" data-mode="free" aria-pressed="false"><span class="mode-number" aria-hidden="true">1</span><span class="mode-copy"><strong data-copy="free">תרגול חופשי</strong></span></button>
+        </li>
+        <li class="mode-row">
+          <button class="mode" data-mode="practice" aria-pressed="true"><span class="mode-number" aria-hidden="true">2</span><span class="mode-copy"><strong id="practice-name" data-copy="practice">תרגול צלילים</strong><small data-copy="practiceBlurb">ניסיונות ללא הגבלה</small></span></button>
+          <select data-mode-level="practice" aria-labelledby="difficulty-label practice-name"><option value="basic" data-copy="basic">בסיסית</option><option value="pro" data-copy="pro">מקצועית</option></select>
+        </li>
+        <li class="mode-row">
+          <button class="mode" data-mode="notes" aria-pressed="false"><span class="mode-number" aria-hidden="true">3</span><span class="mode-copy"><strong id="notes-name" data-copy="notes">מבחן צלילים</strong><small data-copy="notesBlurb">ניסיון אחד בכל סיבוב</small></span></button>
+          <select data-mode-level="notes" aria-labelledby="difficulty-label notes-name"><option value="basic" data-copy="basic">בסיסית</option><option value="pro" data-copy="pro">מקצועית</option></select>
+        </li>
+        <li class="mode-row">
+          <button class="mode" data-mode="chords" aria-pressed="false"><span class="mode-number" aria-hidden="true">4</span><span class="mode-copy"><strong id="chords-name" data-copy="chords">מבחן אקורדים</strong><small data-copy="chordsBlurb">אקורדים משולשים מז׳וריים ומינוריים</small></span></button>
+          <select data-mode-level="chords" aria-labelledby="difficulty-label chords-name"><option value="basic" data-copy="basic">בסיסית</option><option value="pro" data-copy="pro">מקצועית</option></select>
+        </li>
+        <li class="mode-row">
+          <button class="mode" data-mode="perfect" aria-pressed="false"><span class="mode-number" aria-hidden="true">5</span><span class="mode-copy"><strong id="perfect-name" data-copy="perfect">מבחן שמיעה אבסולוטית</strong><small data-copy="perfectBlurb">4–10 תווים שנוגנו יחד</small></span></button>
+          <select id="pitch-count" data-mode-level="perfect" aria-labelledby="count-label perfect-name">
+            <option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option>
+            <option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="random" data-copy="randomCount">אקראי (4–10)</option>
+          </select>
+        </li>
+      </ol>
+      <span hidden id="difficulty-label" data-copy="difficulty">רמת קושי</span><span hidden id="count-label" data-copy="noteCount">מספר תווים לזיהוי</span>
       <p class="hint level-detail" id="level-detail"></p>
       <div class="actions"><button class="button primary" id="start" data-copy="start">Start game</button></div>
       <p class="feedback" id="setup-feedback" role="status"></p>
@@ -279,7 +291,7 @@
     <section class="board game" id="game" aria-labelledby="mode-title" hidden>
       <div class="board-head">
         <div><h2 id="mode-title">תרגול צלילים</h2><p class="hint" id="instructions"></p></div>
-        <div class="stats">
+        <div class="stats" id="stats">
           <span class="stat" id="round-stat"><span data-copy="round">Round</span> <strong id="round" dir="ltr">0 / 10</strong></span>
           <span class="stat" id="note-count-stat" hidden><span id="note-count-label"></span> <strong id="note-count" dir="ltr"></strong></span>
           <span class="stat" id="score-stat" hidden><span data-copy="correctCount">Correct</span> <strong id="score" dir="ltr">0</strong></span>
@@ -290,6 +302,7 @@
       <progress id="progress" max="10" value="0" data-aria="roundsCompleted"></progress>
       <div class="actions">
         <button class="button primary" id="replay" data-copy="replay" hidden>♪ Replay</button>
+        <button class="button" id="play-selection" data-copy="playSelection" data-aria="playSelectionLabel" hidden>♪ השמעה</button>
         <button class="button" id="check" hidden>Check chord</button>
         <button class="button" id="clear" data-copy="clear" hidden>Clear keys</button>
         <button class="button" id="next" hidden></button>
@@ -346,7 +359,7 @@
     const timeLimits = { chords: 30_000, perfect: 120_000 };
     const MAX_ATTEMPTS = 5;
     const MIN_PITCH_COUNT = 4;
-    const MAX_PITCH_COUNT = 9;
+    const MAX_PITCH_COUNT = 10;
     const FIRST = 57;
     const LAST = 76;
     const notes = Array.from({ length: LAST - FIRST + 1 }, (_, index) => FIRST + index);
@@ -354,8 +367,9 @@
       title: ['Musical Ear Training', 'שמיעה מוזיקלית'],
       chooseGame: ['Choose a game and difficulty.', 'בחרו משחקון ורמת קושי.'],
       gameModes: ['Game modes', 'מצבי משחק'], difficulty: ['Difficulty', 'רמת קושי'],
+      free: ['Free Practice', 'תרגול חופשי'],
       practice: ['Note Practice', 'תרגול צלילים'], notes: ['Note Test', 'מבחן צלילים'], chords: ['Chord Test', 'מבחן אקורדים'],
-      perfect: ['Perfect Pitch Test', 'מבחן שמיעה אבסולוטית'], perfectBlurb: ['4–9 notes played together', '4–9 תווים שנוגנו יחד'],
+      perfect: ['Perfect Pitch Test', 'מבחן שמיעה אבסולוטית'], perfectBlurb: ['4–10 notes played together', '4–10 תווים שנוגנו יחד'],
       practiceBlurb: ['Unlimited attempts', 'ניסיונות ללא הגבלה'], notesBlurb: ['One attempt per round', 'ניסיון אחד בכל סיבוב'],
       chordsBlurb: ['Major and minor triads', 'אקורדים משולשים מז׳וריים ומינוריים'],
       basic: ['Basic', 'בסיסית'], pro: ['Professional', 'מקצועית'],
@@ -364,7 +378,7 @@
       proChords: ['Match the exact pitches, including inversions.', 'זהו את הקלידים המדויקים, כולל היפוכים.'],
       chordLimits: ['Five attempts or 30 seconds per chord.', 'עד חמישה ניסיונות או 30 שניות לאקורד.'],
       perfectRules: ['Identify the exact keys in one question. You have five attempts or two minutes.', 'זהו את הקלידים המדויקים בשאלה אחת. יש לכם עד חמישה ניסיונות או שתי דקות.'],
-      noteCount: ['Notes to identify', 'מספר תווים לזיהוי'], randomCount: ['Random (4–9)', 'אקראי (4–9)'],
+      noteCount: ['Notes to identify', 'מספר תווים לזיהוי'], randomCount: ['Random (4–10)', 'אקראי (4–10)'],
       selectedNotes: ['Notes selected', 'תווים שנבחרו'],
       pickPitches: ['Select the keys you heard.', 'בחרו את הקלידים ששמעתם.'],
       retryPitches: ['Try again. Adjust your selection and submit.', 'נסו שוב. אפשר לשנות את הבחירה ולהגיש מחדש.'],
@@ -372,6 +386,7 @@
       elapsed: ['Time used', 'זמן שנוצל'],
       start: ['Start game', 'התחלת משחקון'], stop: ['End game', 'סיום משחקון'], again: ['Play again', 'משחק נוסף'],
       gameMenu: ['Game menu', 'בחירת משחקון'], replay: ['♪ Replay', '♪ השמעה חוזרת'], next: ['Next round', 'לסיבוב הבא'],
+      playSelection: ['♪ Play', '♪ השמעה'], playSelectionLabel: ['Play selected notes together', 'השמעת התווים שנבחרו יחד'],
       check: ['Check chord', 'בדיקת אקורד'], checkNotes: ['Check notes', 'בדיקת תווים'], clear: ['Clear keys', 'ניקוי קלידים'], results: ['See results', 'לתוצאות'],
       round: ['Round', 'סיבוב'], correctCount: ['Correct', 'נכונות'], attempts: ['Attempts', 'ניסיונות'], time: ['Time', 'זמן'],
       keyboard: ['Piano keyboard', 'מקלדת פסנתר'], roundsCompleted: ['Rounds completed', 'סיבובים שהושלמו'],
@@ -442,7 +457,7 @@
     }
     const keys = new Map();
     const modeButtons = [...document.querySelectorAll('[data-mode]')];
-    const levelButtons = [...document.querySelectorAll('[data-level]')];
+    const levelControls = [...document.querySelectorAll('[data-mode-level]')];
     const selected = new Set();
     const savedLevels = { practice: 'basic', notes: 'basic', chords: 'basic', perfect: '5' };
     const sampleBanks = new Map();
@@ -549,7 +564,7 @@
 
     function renderAudioNotice() {
       const notice = $('audio-notice');
-      notice.hidden = !audioInterrupted || state.phase !== 'question';
+      notice.hidden = !audioInterrupted || !['question', 'free'].includes(state.phase);
       notice.textContent = t('audioInterrupted');
     }
 
@@ -561,7 +576,7 @@
       });
     }
 
-    function sound(samples, pitches, duration) {
+    function sound(samples, pitches, duration, overlap = false) {
       const request = ++soundRequest;
       if (document.hidden) {
         setAudioNotice(true);
@@ -571,7 +586,7 @@
       const playing = () => {
         if (request !== soundRequest || audio !== context || document.hidden) return;
         setAudioNotice(false);
-        startVoices(samples, pitches, duration);
+        startVoices(samples, pitches, duration, overlap);
       };
       if (context.state === 'running') playing();
       else resumeAudio(context).then(playing).catch(() => {
@@ -579,8 +594,8 @@
       });
     }
 
-    function startVoices(samples, pitches, duration) {
-      stopVoices();
+    function startVoices(samples, pitches, duration, overlap) {
+      if (!overlap) stopVoices();
       const start = audio.currentTime + 0.015;
       for (const pitch of pitches) {
         const [nearest, buffer] = samples.reduce((closest, sample) =>
@@ -589,7 +604,7 @@
         const gain = audio.createGain();
         source.buffer = buffer;
         source.playbackRate.value = 2 ** ((pitch - nearest) / 12);
-        gain.gain.value = 0.9 / Math.sqrt(pitches.length);
+        gain.gain.value = overlap ? 0.6 : 0.9 / Math.sqrt(pitches.length);
         gain.gain.setTargetAtTime(0, start + duration, 0.08);
         source.connect(gain).connect(master);
         source.start(start);
@@ -701,6 +716,7 @@
 
     function render() {
       const { mode, level, phase } = state;
+      const free = mode === 'free';
       const chords = mode === 'chords';
       const perfect = mode === 'perfect';
       const count = selectionSize();
@@ -710,19 +726,18 @@
       renderAudioNotice();
       const whiteOnly = active && !chords && !perfect && level === 'basic';
       const round = active ? state.index + 1 : state.completed ?? 0;
-      const difficultyDetail = perfect ? t('perfectRules') : t(chords ? level === 'basic' ? 'basicChords' : 'proChords' : level === 'basic' ? 'whiteOnly' : 'allKeys');
+      const difficultyDetail = free ? '' : perfect ? t('perfectRules') : t(chords ? level === 'basic' ? 'basicChords' : 'proChords' : level === 'basic' ? 'whiteOnly' : 'allKeys');
       $('setup').hidden = phase !== 'idle';
       $('game').hidden = phase === 'idle';
-      $('levels').hidden = perfect;
-      $('pitch-level').hidden = !perfect;
-      if (perfect) $('pitch-count').value = level;
       $('level-detail').textContent = chords ? `${difficultyDetail} ${t('chordLimits')}` : difficultyDetail;
       $('mode-title').textContent = t(mode);
       $('mode-title').lang = language;
-      $('instructions').textContent = perfect ? difficultyDetail : `${t(level)} · ${difficultyDetail}`;
+      $('instructions').hidden = free;
+      $('instructions').textContent = free || perfect ? difficultyDetail : `${t(level)} · ${difficultyDetail}`;
+      $('stats').hidden = free;
       $('round-stat').hidden = perfect;
       $('round').textContent = `${round} / ${TOTAL}`;
-      $('progress').hidden = perfect;
+      $('progress').hidden = perfect || free;
       $('progress').value = state.completed ?? 0;
       $('note-count-stat').hidden = !perfect || !count;
       $('note-count-label').textContent = t(phase === 'question' ? 'selectedNotes' : 'noteCount');
@@ -734,8 +749,10 @@
       $('timer-stat').hidden = !timed || phase === 'done';
       $('stop').hidden = !active && phase !== 'loading';
       $('again').hidden = phase !== 'done';
-      $('game-menu').hidden = phase !== 'done';
+      $('game-menu').hidden = phase !== 'done' && phase !== 'free';
       $('replay').hidden = phase !== 'question';
+      $('play-selection').hidden = !count || phase !== 'question';
+      $('play-selection').disabled = selected.size === 0;
       $('check').hidden = !count || phase !== 'question';
       $('check').textContent = t(perfect ? 'checkNotes' : 'check');
       $('check').disabled = selected.size !== count;
@@ -747,7 +764,7 @@
       $('summary').hidden = phase !== 'done';
       $('piano').classList.toggle('white-only', whiteOnly);
       for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-      for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === level));
+      for (const control of levelControls) control.value = savedLevels[control.dataset.modeLevel];
       const showAnswer = phase === 'answer' || (perfect && phase === 'done' && state.revealed);
       for (const [note, key] of keys) {
         const correct = Boolean(showAnswer && state.revealed.includes(note));
@@ -801,6 +818,13 @@
     }
 
     async function startGame() {
+      if (state.mode === 'free') {
+        state = { mode: 'free', phase: 'free' };
+        render();
+        window.scrollTo(0, 0);
+        $('game-menu').focus({ preventScroll: true });
+        return;
+      }
       const session = {
         mode: state.mode, level: state.level, instrument: $('instrument').value, phase: 'loading',
         completed: 0, score: 0, firstTry: 0, totalAttempts: 0
@@ -927,14 +951,16 @@
 
     async function choose(note) {
       const clickedState = state;
-      if (state.phase === 'idle' || state.phase === 'done') {
-        if (selected.has(note)) selected.delete(note);
-        else selected.add(note);
-        render();
+      if (state.phase === 'free' || state.phase === 'done') {
+        if (state.phase === 'done') {
+          if (selected.has(note)) selected.delete(note);
+          else selected.add(note);
+          render();
+        }
         try {
           const instrument = $('instrument').value;
           const samples = await prepareAudio(instrument);
-          if (state === clickedState && instrument === $('instrument').value) sound(samples, [note], 0.65);
+          if (state === clickedState && instrument === $('instrument').value) sound(samples, [note], 0.65, state.phase === 'free');
         } catch {
           if (state === clickedState) feedback('loadFailed', 'bad');
         }
@@ -1008,15 +1034,10 @@
       const mode = button.dataset.mode;
       if (state.mode !== mode) reset(mode, savedLevels[mode]);
     });
-    for (const button of levelButtons) button.addEventListener('click', () => {
-      const level = button.dataset.level;
-      savedLevels[state.mode] = level;
-      if (state.level !== level) reset(state.mode, level);
-    });
-    $('pitch-count').addEventListener('change', event => {
-      const level = event.target.value;
-      savedLevels.perfect = level;
-      reset('perfect', level);
+    for (const control of levelControls) control.addEventListener('change', () => {
+      const mode = control.dataset.modeLevel;
+      savedLevels[mode] = control.value;
+      reset(mode, control.value);
     });
     $('start').addEventListener('click', startGame);
     $('again').addEventListener('click', startGame);
@@ -1028,6 +1049,10 @@
     $('replay').addEventListener('click', () => {
       if (timeLimits[state.mode] && checkDeadline()) return;
       playQuestion();
+    });
+    $('play-selection').addEventListener('click', () => {
+      if (state.phase !== 'question' || !selectionSize() || selected.size === 0 || checkDeadline()) return;
+      sound(state.samples, [...selected], 1.65);
     });
     $('check').addEventListener('click', checkSelection);
     $('clear').addEventListener('click', () => {
