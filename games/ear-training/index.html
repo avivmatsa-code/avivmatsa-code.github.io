@@ -256,23 +256,26 @@
     <section class="board setup" id="setup" aria-labelledby="setup-title">
       <div class="intro">
         <h1 id="setup-title" data-copy="title" tabindex="-1">Musical Ear Training</h1>
-        <p data-copy="chooseGame">בחרו משחקון.</p>
+        <p data-copy="chooseGame">בחרו משחק.</p>
       </div>
       <ol class="modes" role="list" data-aria="gameModes">
         <li class="mode-row">
           <button class="mode" data-mode="free"><span class="mode-number" aria-hidden="true">1</span><span class="mode-copy"><strong data-copy="free">תרגול חופשי</strong></span></button>
         </li>
         <li class="mode-row">
-          <button class="mode" data-mode="practice" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">2</span><span class="mode-copy"><strong data-copy="practice">תרגול צלילים</strong><small data-copy="practiceBlurb">ניסיונות ללא הגבלה</small></span></button>
+          <button class="mode" data-mode="recognize" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">2</span><span class="mode-copy"><strong data-copy="recognize">הכרת התווים</strong><small data-copy="recognizeBlurb">קוראים תו ומוצאים אותו במקלדת</small></span></button>
         </li>
         <li class="mode-row">
-          <button class="mode" data-mode="notes" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">3</span><span class="mode-copy"><strong data-copy="notes">מבחן צלילים</strong><small data-copy="notesBlurb">ניסיון אחד בכל סיבוב</small></span></button>
+          <button class="mode" data-mode="practice" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">3</span><span class="mode-copy"><strong data-copy="practice">תרגול צלילים</strong><small data-copy="practiceBlurb">ניסיונות ללא הגבלה</small></span></button>
         </li>
         <li class="mode-row">
-          <button class="mode" data-mode="chords" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">4</span><span class="mode-copy"><strong data-copy="chords">מבחן אקורדים</strong><small data-copy="chordsBlurb">אקורדים משולשים מז׳וריים ומינוריים</small></span></button>
+          <button class="mode" data-mode="notes" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">4</span><span class="mode-copy"><strong data-copy="notes">מבחן צלילים</strong><small data-copy="notesBlurb">ניסיון אחד בכל סיבוב</small></span></button>
         </li>
         <li class="mode-row">
-          <button class="mode" data-mode="perfect" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">5</span><span class="mode-copy"><strong data-copy="perfect">מבחן שמיעה אבסולוטית</strong><small data-copy="perfectBlurb">4–10 תווים שנוגנו יחד</small></span></button>
+          <button class="mode" data-mode="chords" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">5</span><span class="mode-copy"><strong data-copy="chords">מבחן אקורדים</strong><small data-copy="chordsBlurb">אקורדים משולשים מז׳וריים ומינוריים</small></span></button>
+        </li>
+        <li class="mode-row">
+          <button class="mode" data-mode="perfect" aria-haspopup="dialog"><span class="mode-number" aria-hidden="true">6</span><span class="mode-copy"><strong data-copy="perfect">מבחן שמיעה אבסולוטית</strong><small data-copy="perfectBlurb">4–10 תווים שנוגנו יחד</small></span></button>
         </li>
       </ol>
       <p class="feedback" id="setup-feedback" role="status"></p>
@@ -294,6 +297,7 @@
         <button class="button" id="play-selection" data-copy="playSelection" data-aria="playSelectionLabel" hidden>♪ השמעה</button>
         <button class="button" id="check" hidden>Check chord</button>
         <button class="button" id="clear" data-copy="clear" hidden>Clear keys</button>
+        <button class="button" id="reveal" data-copy="showAnswer" hidden>גלה לי</button>
         <button class="button" id="next" hidden></button>
         <button class="button end-game" id="stop" data-copy="stop" hidden>End game</button>
         <button class="button primary" id="again" data-copy="again" hidden>Play again</button>
@@ -364,9 +368,10 @@
     const notes = Array.from({ length: LAST - FIRST + 1 }, (_, index) => FIRST + index);
     const copy = {
       title: ['Musical Ear Training', 'שמיעה מוזיקלית'],
-      chooseGame: ['Choose a game.', 'בחרו משחקון.'],
+      chooseGame: ['Choose a game.', 'בחרו משחק.'],
       gameModes: ['Game modes', 'מצבי משחק'], chooseLevel: ['Choose a difficulty to play.', 'בחרו רמת קושי כדי לשחק.'],
       free: ['Free Practice', 'תרגול חופשי'],
+      recognize: ['Learn the Notes', 'הכרת התווים'], recognizeBlurb: ['Read a note and find its key', 'קוראים תו ומוצאים אותו במקלדת'],
       practice: ['Note Practice', 'תרגול צלילים'], notes: ['Note Test', 'מבחן צלילים'], chords: ['Chord Test', 'מבחן אקורדים'],
       perfect: ['Perfect Pitch Test', 'מבחן שמיעה אבסולוטית'], perfectBlurb: ['4–10 notes played together', '4–10 תווים שנוגנו יחד'],
       practiceBlurb: ['Unlimited attempts', 'ניסיונות ללא הגבלה'], notesBlurb: ['One attempt per round', 'ניסיון אחד בכל סיבוב'],
@@ -383,13 +388,15 @@
       retryPitches: ['Try again. Adjust your selection and submit.', 'נסו שוב. אפשר לשנות את הבחירה ולהגיש מחדש.'],
       correctNotes: ['Correct notes', 'התווים הנכונים'], bestMatch: ['Most notes matched in one attempt', 'הכי הרבה תווים שזוהו בניסיון אחד'],
       elapsed: ['Time used', 'זמן שנוצל'],
-      cancel: ['Cancel', 'ביטול'], stop: ['End game', 'סיום משחקון'], again: ['Play again', 'משחק נוסף'],
-      gameMenu: ['Game menu', 'בחירת משחקון'], replay: ['♪ Replay', '♪ השמעה חוזרת'], next: ['Next round', 'לסיבוב הבא'],
+      cancel: ['Cancel', 'ביטול'], stop: ['End game', 'סיום משחק'], again: ['Play again', 'משחק נוסף'],
+      gameMenu: ['Game menu', 'בחירת משחק'], replay: ['♪ Replay', '♪ השמעה חוזרת'], next: ['Next round', 'לסיבוב הבא'],
+      showAnswer: ['Reveal answer', 'גלה לי'], roundForfeited: ['Round forfeited.', 'הסיבוב נפסל.'], gameForfeited: ['Game forfeited.', 'המשחק נפסל.'],
+      forfeitedRounds: ['Rounds forfeited', 'סיבובים שנפסלו'], pickWritten: ['Find this note', 'מצאו את התו'],
       playSelection: ['♪ Play', '♪ השמעה'], playSelectionLabel: ['Play selected notes together', 'השמעת התווים שנבחרו יחד'],
       check: ['Check chord', 'בדיקת אקורד'], checkNotes: ['Check notes', 'בדיקת תווים'], clear: ['Clear keys', 'ניקוי קלידים'], results: ['See results', 'לתוצאות'],
       round: ['Round', 'סיבוב'], correctCount: ['Correct', 'נכונות'], attempts: ['Attempts', 'ניסיונות'], time: ['Time', 'זמן'],
       keyboard: ['Piano keyboard', 'מקלדת פסנתר'], roundsCompleted: ['Rounds completed', 'סיבובים שהושלמו'],
-      summary: ['Game summary', 'סיכום המשחקון'], score: ['Score', 'ציון'], firstTry: ['Found on first attempt', 'זוהו בניסיון הראשון'],
+      summary: ['Game summary', 'סיכום המשחק'], score: ['Score', 'ציון'], firstTry: ['Found on first attempt', 'זוהו בניסיון הראשון'],
       correctAnswers: ['Correct answers', 'תשובות נכונות'], totalAttempts: ['Total attempts', 'ניסיונות בסך הכול'],
       completed: ['All rounds completed', 'כל הסיבובים הושלמו'], endedEarly: ['Ended early', 'סיום מוקדם'],
       loading: ['Loading instrument samples…', 'טוען את דגימות השמע…'], loadFailed: ['Could not load the samples. Try again.', 'טעינת דגימות השמע נכשלה. נסו שוב.'],
@@ -411,7 +418,7 @@
       preview: ['♪ Play sample', '♪ השמעת דוגמה'], volume: ['Volume', 'עוצמת שמע'], close: ['Close', 'סגירה'],
       resetAudio: ['Reset and test audio', 'איפוס ובדיקת שמע'],
       audioInterrupted: ['Audio was interrupted. Tap Replay or a key to resume it.', 'השמע הושהה. לחצו על השמעה חוזרת או על קליד כדי לחדש אותו.'],
-      nextInstrument: ['The new instrument starts with the next game. You can preview it now.', 'הבחירה תחול במשחקון הבא. אפשר להאזין לדוגמה כעת.'],
+      nextInstrument: ['The new instrument starts with the next game. You can preview it now.', 'הבחירה תחול במשחק הבא. אפשר להאזין לדוגמה כעת.'],
       loadingPreview: ['Loading sample…', 'טוען דוגמה…'], previewFailed: ['Could not load the sample. Try again.', 'טעינת הדוגמה נכשלה. נסו שוב.'],
       creditIntro: ['A personal ear-training project by', 'יישומון אישי לפיתוח שמיעה מוזיקלית מאת'], creditAI: ['with AI assistance.', 'בסיוע בינה מלאכותית.'],
       samplesBy: ['samples by', 'בדגימות מאת'], repitch: ['Samples are repitched for nearby keys.', 'גובה ההקלטה מותאם לקלידים סמוכים.'],
@@ -534,6 +541,30 @@
       }
       const [, samples] = await Promise.all([resume, sampleBanks.get(instrument)]);
       return samples;
+    }
+
+    function primeAudio(context) {
+      const signal = context.createOscillator();
+      const silent = context.createGain();
+      silent.gain.value = 0;
+      signal.connect(silent).connect(context.destination);
+      const warmupMs = 220;
+      const elapsed = new Promise(resolve => setTimeout(resolve, warmupMs));
+      const rendered = new Promise(resolve => {
+        const finish = () => {
+          clearTimeout(timeout);
+          signal.onended = null;
+          signal.disconnect();
+          silent.disconnect();
+          resolve();
+        };
+        const timeout = setTimeout(finish, 650);
+        signal.onended = finish;
+        const start = context.currentTime;
+        signal.start(start);
+        signal.stop(start + warmupMs / 1000);
+      });
+      return Promise.all([elapsed, rendered]);
     }
 
     function stopVoices() {
@@ -686,7 +717,10 @@
       const target = state.phase === 'idle' ? 'setup-feedback' : 'feedback';
       const text = message ? t(message) : '';
       const perfectAnswer = state.mode === 'perfect' && state.phase === 'done' && state.revealed;
-      $(target).textContent = perfectAnswer ? `${text} ${t('correctNotes')} · ${describeAnswer(currentQuestion())}`
+      const writtenQuestion = state.mode === 'recognize' && state.phase === 'question';
+      const prompt = writtenQuestion ? `${t('pickWritten')} · ${describeAnswer(currentQuestion())}` : '';
+      $(target).textContent = writtenQuestion ? message === 'pickWritten' ? prompt : `${text} ${prompt}`
+        : perfectAnswer ? `${text} ${t('correctNotes')} · ${describeAnswer(currentQuestion())}`
         : state.phase === 'answer' ? `${text} ${describeAnswer(currentQuestion())}` : text;
       $(target).dataset.kind = messageKind;
     }
@@ -726,7 +760,7 @@
       const perfect = mode === 'perfect';
       const count = selectionSize();
       const timed = Boolean(timeLimits[mode]);
-      const practice = mode === 'practice';
+      const practice = mode === 'practice' || mode === 'recognize';
       const active = phase === 'question' || phase === 'answer';
       renderAudioNotice();
       const whiteOnly = active && !chords && !perfect && level === 'basic';
@@ -762,6 +796,7 @@
       $('check').disabled = selected.size !== count;
       $('clear').hidden = !count || phase !== 'question';
       $('clear').disabled = selected.size === 0;
+      $('reveal').hidden = (!chords && !perfect) || phase !== 'question';
       $('next').hidden = phase !== 'answer' || chords || perfect;
       $('next').textContent = t(state.index === TOTAL - 1 ? 'results' : 'next');
       $('keyboard-hint').textContent = phase === 'done' && !perfect ? t('freePlay') : '';
@@ -799,9 +834,8 @@
     function startQuestion() {
       selected.clear();
       Object.assign(state, { phase: 'question', attempts: 0, wrongNote: undefined });
-      const chord = state.mode === 'chords';
-      const perfect = state.mode === 'perfect';
-      feedback(chord ? 'pickChord' : perfect ? 'pickPitches' : 'pickNote');
+      const prompt = { chords: 'pickChord', perfect: 'pickPitches', recognize: 'pickWritten' };
+      feedback(prompt[state.mode] ?? 'pickNote');
       playQuestion();
       const limit = timeLimits[state.mode];
       if (limit) {
@@ -839,6 +873,10 @@
       $('stop').focus();
       try {
         const samples = await prepareAudio(session.instrument);
+        if (state !== session) return;
+        const context = ensureAudio();
+        await resumeAudio(context);
+        await primeAudio(context);
         if (state !== session) return;
         Object.assign(state, { samples, questions: makeQuestions(state.mode, state.level), index: 0 });
         startQuestion();
@@ -878,7 +916,7 @@
 
     function renderSummary() {
       const { mode, level, instrument, completed, score, firstTry, totalAttempts } = state;
-      const practice = mode === 'practice';
+      const practice = mode === 'practice' || mode === 'recognize';
       const gradedCorrect = practice ? firstTry : score;
       const percent = completed ? `${Math.round(gradedCorrect / completed * 100)}%` : '—';
       const perfect = mode === 'perfect';
@@ -893,6 +931,7 @@
         [practice ? 'firstTry' : 'correctAnswers', completed ? `${gradedCorrect} / ${completed}` : '0'],
         ['totalAttempts', totalAttempts]
       ];
+      if (state.forfeited) stats.push(['forfeitedRounds', state.forfeited]);
       $('summary-stats').replaceChildren(...stats.map(([label, value]) => {
         const row = document.createElement('div');
         const term = document.createElement('dt');
@@ -1085,6 +1124,12 @@
       sound(state.samples, [...selected], 1.65);
     });
     $('check').addEventListener('click', checkSelection);
+    $('reveal').addEventListener('click', () => {
+      if (state.phase !== 'question' || !timeLimits[state.mode] || checkDeadline()) return;
+      const chords = state.mode === 'chords';
+      if (chords) state.forfeited = (state.forfeited ?? 0) + 1;
+      reveal(false, chords ? 'roundForfeited' : 'gameForfeited');
+    });
     $('clear').addEventListener('click', () => {
       if (state.phase !== 'question' || !selectionSize() || checkDeadline()) return;
       selected.clear();
