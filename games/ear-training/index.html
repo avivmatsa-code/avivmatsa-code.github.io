@@ -344,7 +344,16 @@
       </div>
     </fieldset>
     <label><span data-copy="keyLabels">Key labels</span><select id="key-labels"><option value="none" data-copy="blankKeys">Blank keys</option><option value="he" data-copy="heKeys">Hebrew note names</option><option value="en" data-copy="enKeys">English note names</option></select></label>
-    <label><span data-copy="instrument">Instrument</span><select id="instrument"><option value="acoustic" data-copy="acoustic">Acoustic piano</option><option value="electric" data-copy="electric">Electric piano</option><option value="organ" data-copy="organ">Organ</option></select></label>
+    <fieldset class="theme-fieldset" id="instrument"><legend data-copy="instrument">Instrument</legend>
+      <div class="theme-options">
+        <label class="theme-option"><input type="radio" name="instrument" value="acoustic"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#443c56" d="M4 7q6-5 12-2l5 4q4 3 9 3v8H4z"/><path fill="#faf3df" d="M4 19h26v5H4z"/><path d="M8 19v3m4-3v3m7-3v3m4-3v3m4-3v3M6 24v4m21-4v4"/></svg><span data-copy="acoustic">Acoustic piano</span></label>
+        <label class="theme-option"><input type="radio" name="instrument" value="electric"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#6889a5" d="M2 9h30v12H2z"/><path fill="#faf3df" d="M4 14h26v6H4z"/><path d="M8 14v3m4-3v3m7-3v3m4-3v3m4-3v3M9 22l14 7m1-7-14 7"/><path stroke="#ffe29c" d="M6 11h5"/></svg><span data-copy="electric">Electric piano</span></label>
+        <label class="theme-option"><input type="radio" name="instrument" value="organ"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#dbac69" d="M4 20V9h4v11zm6 0V5h4v15zm6 0V2h4v18zm6 0V7h4v13zm6 0v-9h3v9z"/><path fill="#905940" d="M3 20h29v7H3z"/><path stroke="#fff2d6" d="M6 23h22"/></svg><span data-copy="organ">Organ</span></label>
+        <label class="theme-option"><input type="radio" name="instrument" value="guitar"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#cc8e50" d="M14 12q5-2 7 2t-2 8q0 6-5 7-7 2-11-4t2-10q3-2 6-1z"/><path fill="#af7848" d="m13 18 12-13 3 3-13 13z"/><circle cx="12" cy="20" r="3" fill="#544039"/><path fill="#daae73" d="m24 6 4-5 4 3-4 5z"/><path stroke="#f2dbaa" d="m8 24 20-20"/></svg><span data-copy="guitar">Classical guitar</span></label>
+        <label class="theme-option"><input type="radio" name="instrument" value="xylo"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#d48d56"><path d="m3 14 5-2 5 17-5 2z"/><path d="m10 12 5-2 5 15-5 2z"/><path d="m17 10 5-2 5 13-5 2z"/><path d="m24 8 5-2 4 11-5 2z"/></g><path d="m4 6 17-3"/><circle cx="22" cy="3" r="2.5" fill="#c06c50"/></svg><span data-copy="xylo">Xylophone</span></label>
+        <label class="theme-option"><input type="radio" name="instrument" value="flute"><svg width="29" height="29" viewBox="0 0 35 33" aria-hidden="true" fill="none" stroke="#443b47" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="#b8d4d7" d="m2 24 27-21 3 4L5 28z"/><path d="m6 22 3 3m15-18 3 3"/><g fill="#445865" stroke="none"><circle cx="12" cy="20" r="1"/><circle cx="16" cy="17" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="24" cy="11" r="1"/></g></svg><span data-copy="flute">Flute</span></label>
+      </div>
+    </fieldset>
     <button class="button" id="preview-instrument" data-copy="preview">♪ Play sample</button>
     <button class="button" id="reset-audio" data-copy="resetAudio">Reset and test audio</button>
     <p class="hint" id="instrument-hint" role="status"></p>
@@ -418,6 +427,7 @@
       amber: ['Amber', 'ענבר'], blue: ['Midnight Blue', 'כחול לילה'], rose: ['Rose Light', 'ורוד בהיר'],
       keyLabels: ['Key labels', 'כיתוב על הקלידים'], blankKeys: ['Blank keys', 'מקלדת חלקה'], enKeys: ['English note names', 'שמות באנגלית'], heKeys: ['Hebrew note names', 'שמות בעברית'],
       instrument: ['Instrument', 'כלי נגינה'], acoustic: ['Acoustic piano', 'פסנתר אקוסטי'], electric: ['Electric piano', 'פסנתר חשמלי'], organ: ['Organ', 'אורגן'],
+      guitar: ['Classical guitar', 'גיטרה קלאסית'], xylo: ['Xylophone', 'קסילופון'], flute: ['Flute', 'חליל'],
       preview: ['♪ Play sample', '♪ השמעת דוגמה'], volume: ['Volume', 'עוצמת שמע'], close: ['Close', 'סגירה'],
       resetAudio: ['Reset and test audio', 'איפוס ובדיקת שמע'],
       audioInterrupted: ['Audio was interrupted. Tap Replay or a key to resume it.', 'השמע הושהה. לחצו על השמעה חוזרת או על קליד כדי לחדש אותו.'],
@@ -438,6 +448,10 @@
     const inversions = ['rootPosition', 'firstInversion', 'secondInversion'];
     const blackNotes = new Set([1, 3, 6, 8, 10]);
     const instruments = {
+      // Relative frequencies, amplitudes and decay times for the synthesized timbres.
+      guitar: { attack: .005, partials: [[1, .61, 1.15], [2, .24, .66], [3, .13, .44], [4, .08, .25], [6, .045, .16], [7, .03, .085]] },
+      xylo: { attack: .002, partials: [[1, .65, .36], [3, .27, .15], [6.18, .13, .055], [9.1, .07, .025]] },
+      flute: { attack: .065, partials: [[1, .62, 8], [2, .083, 7], [3, .052, 6], [4, .012, 5]] },
       acoustic: {
         directory: '', source: 'https://tonejs.github.io/audio/salamander/',
         samples: [[57, 'A3'], [60, 'C4'], [63, 'Ds4'], [66, 'Fs4'], [69, 'A4'], [72, 'C5'], [75, 'Ds5']]
@@ -526,17 +540,38 @@
       }
     }
 
+    function synthesizeNote(pitch, { attack, partials }) {
+      const rate = 32000;
+      const duration = 3.2;
+      const offline = new OfflineAudioContext(1, rate * duration, rate);
+      const fundamental = 440 * 2 ** ((pitch - 69) / 12);
+      for (const [ratio, amplitude, decay] of partials) {
+        const oscillator = offline.createOscillator();
+        oscillator.frequency.value = fundamental * ratio;
+        const envelope = offline.createGain();
+        envelope.gain.setValueAtTime(0, 0);
+        envelope.gain.linearRampToValueAtTime(amplitude, attack);
+        envelope.gain.setTargetAtTime(0, attack, decay);
+        oscillator.connect(envelope).connect(offline.destination);
+        oscillator.start();
+      }
+      return offline.startRendering().then(buffer => [pitch, buffer]);
+    }
+
     async function prepareAudio(instrument) {
       const context = ensureAudio();
       const resume = resumeAudio(context);
       if (!sampleBanks.has(instrument)) {
-        const { directory, source, samples } = instruments[instrument];
+        const timbre = instruments[instrument];
+        const { directory, source, samples } = timbre;
         const base = location.protocol === 'file:' ? source : `./audio/${directory}`;
-        const bank = Promise.all(samples.map(async ([pitch, file]) => {
+        const pending = timbre.partials ? [57, 63, 69, 75].map(pitch => synthesizeNote(pitch, timbre))
+          : samples.map(async ([pitch, file]) => {
           const response = await fetch(`${base}${file}.mp3`);
           if (!response.ok) throw new Error(`Instrument sample unavailable: ${file}`);
           return [pitch, await context.decodeAudioData(await response.arrayBuffer())];
-        })).catch(error => {
+        });
+        const bank = Promise.all(pending).catch(error => {
           sampleBanks.delete(instrument);
           throw error;
         });
@@ -874,7 +909,7 @@
         return;
       }
       const session = {
-        mode: state.mode, level: state.level, instrument: $('instrument').value, phase: 'loading',
+        mode: state.mode, level: state.level, instrument: selectedInstrument(), phase: 'loading',
         completed: 0, score: 0, firstTry: 0, totalAttempts: 0
       };
       state = session;
@@ -1011,9 +1046,9 @@
           render();
         }
         try {
-          const instrument = $('instrument').value;
+          const instrument = selectedInstrument();
           const samples = await prepareAudio(instrument);
-          if (state === clickedState && instrument === $('instrument').value) sound(samples, [note], 0.65, state.phase === 'free');
+          if (state === clickedState && instrument === selectedInstrument()) sound(samples, [note], 0.65, state.phase === 'free');
         } catch {
           if (state === clickedState) feedback('loadFailed', 'bad');
         }
@@ -1172,7 +1207,7 @@
 
     function updateInstrumentHint() {
       const active = ['loading', 'question', 'answer'].includes(state.phase);
-      const hint = previewStatus || (active && state.instrument !== $('instrument').value ? 'nextInstrument' : '');
+      const hint = previewStatus || (active && state.instrument !== selectedInstrument() ? 'nextInstrument' : '');
       $('instrument-hint').textContent = hint ? t(hint) : '';
     }
 
@@ -1194,7 +1229,7 @@
 
     async function previewInstrument() {
       const request = ++previewRequest;
-      const instrument = $('instrument').value;
+      const instrument = selectedInstrument();
       previewStatus = 'loadingPreview';
       updateInstrumentHint();
       try {
@@ -1217,11 +1252,13 @@
       renderKeyLabels();
     });
     const savedInstrument = readPreference('instrument', 'acoustic');
-    $('instrument').value = Object.hasOwn(instruments, savedInstrument) ? savedInstrument : 'acoustic';
+    const instrumentInputs = [...$('instrument').querySelectorAll('input')];
+    (instrumentInputs.find(input => input.value === savedInstrument) ?? instrumentInputs[0]).checked = true;
+    function selectedInstrument() { return $('instrument').querySelector(':checked').value; }
     $('instrument').addEventListener('change', () => {
       previewRequest++;
       previewStatus = '';
-      savePreference('instrument', $('instrument').value);
+      savePreference('instrument', selectedInstrument());
       updateInstrumentHint();
     });
     $('preview-instrument').addEventListener('click', previewInstrument);
