@@ -161,6 +161,8 @@
     .key:focus-visible { outline-offset: -3px; z-index: 3; }
     .key span { position: absolute; inset-inline: 0; text-align: center; bottom: 9px; pointer-events: none; }
     .key small { display: block; font-size: .72em; font-weight: 600; }
+    .piano.blank-keys .key span { display: none; }
+    #written-note { margin: .15em 0; text-align: center; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.15; }
     .white {
       --key-top: #c6bfcf; --key-bottom: #fffdf7; --key-edge: #aba4b7; --label-ink: #4c445b; --depth: 5px;
       flex: 1; min-width: 0; margin-bottom: 5px; border-radius: 0 0 5px 5px;
@@ -310,6 +312,7 @@
         <p class="hint" id="summary-context"></p>
         <dl id="summary-stats"></dl>
       </section>
+      <p id="written-note" aria-live="polite" hidden></p>
       <div class="piano" id="piano" role="group" data-aria="keyboard">
         <div class="white-keys" id="white-keys"></div><div class="black-keys" id="black-keys"></div>
       </div>
@@ -664,6 +667,13 @@
           : Number(level);
         return [{ pitches: shuffle(notes).slice(0, count).sort((a, b) => a - b) }];
       }
+      if (mode === 'recognize') {
+        const whites = shuffle(whiteNotes.filter(note => octave(note) === 4));
+        const pitches = level === 'basic'
+          ? [...whites, ...shuffle(whites.filter(note => note !== whites.at(-1))).slice(0, TOTAL - whites.length)]
+          : shuffle([...whites.slice(0, 6), ...shuffle(sharpNotes.filter(note => octave(note) === 4)).slice(0, 4)]);
+        return pitches.map(note => ({ pitches: [note] }));
+      }
       if (mode !== 'chords') {
         const pitches = level === 'basic' ? shuffle(whiteNotes).slice(0, TOTAL)
           : shuffle([...shuffle(whiteNotes).slice(0, 6), ...shuffle(sharpNotes).slice(0, 4)]);
@@ -690,7 +700,8 @@
 
     function describeAnswer(question) {
       if (state.mode !== 'chords') {
-        return question.pitches.map(note => localizedNote(keySpellings[pitchClass(note)], language, octave(note))).join(' · ');
+        return question.pitches.map(note => localizedNote(keySpellings[pitchClass(note)], language,
+          state.mode === 'recognize' ? undefined : octave(note))).join(' · ');
       }
       const { root, quality, inversion, pitches } = question;
       const professional = state.level === 'pro';
@@ -717,11 +728,8 @@
       const target = state.phase === 'idle' ? 'setup-feedback' : 'feedback';
       const text = message ? t(message) : '';
       const perfectAnswer = state.mode === 'perfect' && state.phase === 'done' && state.revealed;
-      const writtenQuestion = state.mode === 'recognize' && state.phase === 'question';
-      const prompt = writtenQuestion ? `${t('pickWritten')} · ${describeAnswer(currentQuestion())}` : '';
-      $(target).textContent = writtenQuestion ? message === 'pickWritten' ? prompt : `${text} ${prompt}`
-        : perfectAnswer ? `${text} ${t('correctNotes')} · ${describeAnswer(currentQuestion())}`
-        : state.phase === 'answer' ? `${text} ${describeAnswer(currentQuestion())}` : text;
+      $(target).textContent = perfectAnswer ? `${text} ${t('correctNotes')} · ${describeAnswer(currentQuestion())}`
+        : state.phase === 'answer' && state.mode !== 'recognize' ? `${text} ${describeAnswer(currentQuestion())}` : text;
       $(target).dataset.kind = messageKind;
     }
 
@@ -801,6 +809,10 @@
       $('next').textContent = t(state.index === TOTAL - 1 ? 'results' : 'next');
       $('keyboard-hint').textContent = phase === 'done' && !perfect ? t('freePlay') : '';
       $('summary').hidden = phase !== 'done';
+      const showWrittenNote = mode === 'recognize' && active;
+      $('written-note').hidden = !showWrittenNote;
+      $('written-note').textContent = showWrittenNote ? describeAnswer(currentQuestion()) : '';
+      $('piano').classList.toggle('blank-keys', mode === 'recognize');
       $('piano').classList.toggle('white-only', whiteOnly);
       const showAnswer = phase === 'answer' || (perfect && phase === 'done' && state.revealed);
       for (const [note, key] of keys) {
