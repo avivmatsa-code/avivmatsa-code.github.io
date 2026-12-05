@@ -289,11 +289,62 @@ function pianoPhrase(add,beat,group,groups,ch,voicing,nextVoicing,hook,variant,b
    add(.54*beat,voicing[1],beat*.31,.13);
  }
 }
+// A reply borrows the contour of the last sung notes, then resolves into the local chord.
+function phraseReplies(a,duration,voices,pattern,style,starts,chords,lead){
+ const events=[],windows=[];
+ let i=0,lastEnd=-1,bar=0,pulse=0,phrase=0,history=[];
+ while(i<a.pitches.length){
+   if(a.pitches[i]!=null){
+     const start=i,note=Math.round(a.pitches[i]);
+     while(i<a.pitches.length && a.pitches[i]!=null && Math.abs(a.pitches[i]-note)<1.3)i++;
+     if(i-start>=3 && history.at(-1)!==note){history.push(note);history=history.slice(-5)}
+     lastEnd=i;continue;
+   }
+   const start=i;
+   while(i<a.pitches.length && a.pitches[i]==null)i++;
+   if(lastEnd<0 || !history.length)continue;
+   const time=start*.02,end=Math.min(duration,i*.02);
+   while(a.pulses[pulse+1]?.time<=time)pulse++;
+   const beat=a.pulses[pulse].beat;
+   if(end-time<Math.max(.23,beat*.48))continue;
+   while(starts[bar+1]<=time)bar++;
+   const chord=chords[bar],inst=voices[(pattern+phrase++)%voices.length];
+   const available=Math.min(end-time-.08,beat*2.1),count=Math.max(1,Math.min(5,Math.floor(available/(beat*.32))));
+   const center=inst==='flute'?75:inst==='electric'?68:64;
+   const tones=Array.from({length:31},(_,k)=>center-15+k);
+   const chordTones=tones.filter(n=>chord.some(c=>(c-n)%12===0));
+   const colors=tones.filter(n=>chordTones.includes(n) || history.some(p=>(p-n)%12===0));
+   const nearest=(notes,target)=>notes.reduce((best,n)=>Math.abs(n-target)<Math.abs(best-target)?n:best);
+   const last=history.at(-1);
+   let target=nearest(tones.filter(n=>(n-last)%12===0),center);
+   const weights=Array.from({length:count},(_,k)=>k===count-1?1.6:(k%2?1-style.swing:style.swing)*2);
+   const unit=available/weights.reduce((sum,w)=>sum+w,0);
+   let offset=.035;
+   windows.push([time,end]);
+   for(let k=0;k<count;k++){
+     const index=Math.max(0,history.length-count+k);
+     const interval=history[index]-(history[Math.max(0,index-1)]);
+     const direction=pattern%2?-1:1;
+     target+=direction*Math.max(-5,Math.min(5,interval||((pattern+k)%2?2:-2)));
+     const n=nearest(k===count-1?chordTones:colors,target);
+     const span=weights[k]*unit;
+     events.push({inst,t:lead+time+offset,n,d:span*.78,v:inst==='flute'?.14:.18,
+       expression:inst==='electric'&&span>.18?'bend':inst==='flute'&&span>.24?'vibrato':null});
+     offset+=span;target=n;
+   }
+   if(end-time>beat*2)history=[];
+ }
+ return {events,windows}
+}
 function arrangement(a,duration,selected,pattern,styleKey='pianoRock',meter='4/4'){
  const style=styles[styleKey],{beats,starts,lead}=metricGrid(a.pulses,duration,meter);
  const chords=harmony(a,starts),events=[],dynamics=vocalDynamics(a,beats.filter(b=>b.bar>=0));
  const featured=styleKey==='pianoRock'&&selected.includes('piano');
  const voicings=featured?pianoVoicings(chords,pattern):[];
+ const soloists=selected.filter(inst=>['flute','electric','guitar'].includes(inst));
+ const replies=soloists.length?phraseReplies(a,duration,soloists,pattern,style,starts,chords,lead):{events:[],windows:[]};
+ events.push(...replies.events);
+ let windowIndex=0;
  let lastVoice=-Infinity;
  let sung=0;
  for(const {time,beat,bar,group,cell,division} of beats){
@@ -304,14 +355,17 @@ function arrangement(a,duration,selected,pattern,styleKey='pianoRock',meter='4/4
    if(voiced)lastVoice=time+beat;
    if(!intro&&level<.035&&!build&&!answer)continue;
    const down=group===0,full=!intro && level>.66;
+   while(replies.windows[windowIndex]?.[1]<=time)windowIndex++;
+   const rest=replies.windows[windowIndex];
    for(const inst of selected){
      const primary=inst===selected[0],wind=['flute','clarinet','sax'].includes(inst);
      if(!primary&&!full && !(inst==='drums'&&build) && !(wind && !intro && group===meters[meter].length-1 && level>.3))continue;
      if(answer && level<.035 && inst!=='piano')continue;
      const gain=(intro?.60:answer&&inst==='piano'?.63:.27+.73*level)/Math.sqrt(full?selected.length:1);
-     function add(offset,n,d,v){
+     function add(offset,n,d,v,expression=null){
        const t=lead+time+offset;
-       if(t>=0&&t<lead+duration)events.push({inst,t,n,d,v:v*gain});
+       if(rest && time+offset>=rest[0] && time+offset<rest[1] && (soloists.includes(inst)||inst==='piano'))return;
+       if(t>=0&&t<lead+duration)events.push({inst,t,n,d,v:v*gain,expression});
      }
      if(featured && inst==='piano'){
        const next=voicings[Math.min(chords.length-1,Math.max(0,bar+1))];
@@ -337,15 +391,25 @@ function arrangement(a,duration,selected,pattern,styleKey='pianoRock',meter='4/4
          if(accent||style.bass.includes(slot))add(offset,ch[accent?0:degree]-12*(ch[accent?0:degree]>56?2:1),beat*.65*style.gate,.27);
        }else if(wind){
          const register=inst==='flute'?12:inst==='sax'?-12:0;
+         if(inst==='flute'&&!intro){
+           if(first&&(peak||group%2===pattern%2)){
+             const note=ch[(degree+(build?1:0))%3]+12;
+             add(beat*.045,note,beat*(peak?.95:.68),peak?.14:.09,'vibrato');
+           }
+           continue;
+         }
          if((first&&(primary||peak||group%2===pattern%2)) || (!first&&peak&&step===division-1))
            add(offset,ch[(degree+(inst==='clarinet'?1:0))%3]+register,beat*style.gate*(peak?.62:.88),.15);
        }else if(accent||style.comp.includes(slot)){
          if(inst==='guitar'){
            const strings=pattern%2?[...ch].reverse():ch;
-           strings.forEach((n,j)=>add(offset+j*(.009+.003*pattern),n+(j===2&&pattern>=3?12:0),beat*style.gate*.7,.11));
+           if(!full&&!intro){
+             add(offset,strings[degree],beat*style.gate*.9,.15);
+             if(accent)add(offset+beat*.39,strings[(degree+1)%3],beat*.53,.10);
+           }else strings.forEach((n,j)=>add(offset+j*(.009+.003*pattern),n+(j===2&&pattern>=3?12:0),beat*style.gate*.7,.11));
          }
          else if(inst==='electric'){
-           add(offset,accent?ch[0]:ch[degree],beat*style.gate*(.52+.05*pattern),.15);
+           add(offset,accent?ch[0]:ch[degree],beat*style.gate*(.52+.05*pattern),.15,peak?'bend':null);
            if(full||styleKey==='rock')add(offset+.006,ch[0]+7,beat*style.gate*.6,.10);
          }else{
            if(accent)add(offset,ch[0]-12,beat*style.gate,.17);
@@ -388,11 +452,16 @@ async function render(buffer,plan){
    rms=Math.max(rms,Math.sqrt(power/Math.ceil(x.length/48)));
  }
  const volume=Math.max(.025,Math.min(.85,rms*4));
- for(const {inst,t,n,d,v} of plan.events){
+ for(const {inst,t,n,d,v,expression} of plan.events){
    const g=ctx.createGain(),amp=v*volume;g.connect(ctx.destination);
    if(inst==='drums'){const s=ctx.createBufferSource();s.buffer=drums[n];g.gain.value=amp;s.connect(g);s.start(t);continue}
    const osc=ctx.createOscillator();osc.setPeriodicWave(waves[inst]);osc.frequency.value=440*2**((n-69)/12);
-   const wind=['flute','clarinet','sax'].includes(inst),attack=wind?.055:.009,end=t+d+.12;
+   const wind=['flute','clarinet','sax'].includes(inst),attack=Math.min(d*.45,wind?.055:.009),end=t+d+.12;
+   if(expression==='bend'){osc.detune.setValueAtTime(-86,t);osc.detune.linearRampToValueAtTime(0,t+Math.min(.15,d*.48))}
+   if(expression==='vibrato'&&d>.18){
+     const depth=Float32Array.from({length:48},(_,i)=>13*Math.min(1,i/16)*Math.sin(2*Math.PI*5.1*d*i/47));
+     osc.detune.setValueCurveAtTime(depth,t,d);
+   }
    g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(amp,t+attack);
    g.gain.exponentialRampToValueAtTime(amp*(wind?.8:inst==='guitar'?.12:.22),t+d);g.gain.exponentialRampToValueAtTime(.00001,end);
    osc.connect(g);osc.start(t);osc.stop(end)
