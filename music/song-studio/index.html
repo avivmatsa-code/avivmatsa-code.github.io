@@ -80,7 +80,21 @@ async function audioContext(){context??=new AudioContext();if(context.state==='s
 function clearMix(){ $('player').pause();$('result').hidden=true;$('player').removeAttribute('src');$('player').load();if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;version=0;lastPattern=-1;$('make').textContent='יצירת ליווי'}
 async function accept(blob,name){
  lock(true);status('קורא את קטע הקול…');
- try{const ctx=await audioContext(),decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
+ try{const ctx=await audioContext(),bytes=await blob.arrayBuffer(),header=new DataView(bytes);
+ // decodeAudioData normally uses the playback device rate. Retain the file rate when supplied by WAVE.
+ let decoder=ctx;
+ if(bytes.byteLength>=44 && header.getUint32(0)===0x52494646 && header.getUint32(8)===0x57415645){
+   for(let offset=12;offset+16<=bytes.byteLength;){
+     const size=header.getUint32(offset+4,true);
+     if(header.getUint32(offset)===0x666d7420 && size>=16 && offset+24<=bytes.byteLength){
+       const rate=header.getUint32(offset+12,true);
+       if(rate!==ctx.sampleRate && rate>=8000 && rate<=192000)decoder=new OfflineAudioContext(1,1,rate);
+       break;
+     }
+     offset+=8+size+(size%2);
+   }
+ }
+ const decoded=await decoder.decodeAudioData(bytes);
  if(decoded.duration>300.1||decoded.duration<.5)throw Error('יש לבחור קטע באורך חצי שנייה עד חמש דקות.');
  clearMix();source=decoded;analysis=null;$('sourceName').textContent=name;graph();status('הקטע מוכן ליצירת ליווי');
  }catch(e){status(e.name==='Error'?e.message:'קריאת הקובץ נכשלה. נסו קובץ WAV או MP3.')}finally{lock(false)}
@@ -89,7 +103,7 @@ $('file').onchange=e=>{const f=e.target.files[0];if(f)accept(f,f.name);e.target.
 $('rec').onclick=async()=>{
  if(recorder?.state==='recording'){recorder.stop();lock(true);return}
  lock(true);$('player').pause();let stream;
- try{await audioContext();stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);const chunks=[];
+ try{await audioContext();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});recorder=new MediaRecorder(stream,{audioBitsPerSecond:192000});const chunks=[];
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  const cleanup=()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());$('rec').textContent='● הקלטה'};
  recorder.onerror=()=>{recorder.onstop=null;cleanup();lock(false);status('ההקלטה נקטעה. בדקו את המיקרופון ונסו שוב.')};
@@ -99,7 +113,15 @@ $('rec').onclick=async()=>{
  }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);status('פתיחת המיקרופון נכשלה. בדקו הרשאת הקלטה בדפדפן או העלו קובץ.')}
 };
 async function analyse(buffer){
- const down=new OfflineAudioContext(1,Math.ceil(buffer.duration*8000),8000),s=down.createBufferSource();s.buffer=buffer;s.connect(down.destination);s.start();
+ const down=new OfflineAudioContext(1,Math.ceil(buffer.duration*8000),8000),s=down.createBufferSource();
+ // Analyse a single active channel. Summing opposite-phase channels can cancel the melody.
+ let strongest=0,maxPower=-1;
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+   const samples=buffer.getChannelData(ch);let power=0;
+   for(let i=0;i<samples.length;i+=47)power+=samples[i]*samples[i];
+   if(power>maxPower){maxPower=power;strongest=ch}
+ }
+ const split=down.createChannelSplitter(buffer.numberOfChannels);s.buffer=buffer;s.connect(split);split.connect(down.destination,strongest);s.start();
  const samples=(await down.startRendering()).getChannelData(0);
  const url=URL.createObjectURL(new Blob([$('analysisWorker').textContent],{type:'text/javascript'}));
  return new Promise((resolve,reject)=>{const worker=new Worker(url);function finish(){worker.terminate();URL.revokeObjectURL(url)}
@@ -134,8 +156,7 @@ function arrangement(a,duration,inst,pattern){
  return {events,lead}
 }
 async function render(buffer,inst,plan){
- const rate=32000,ctx=new OfflineAudioContext(1,Math.ceil((plan.lead+buffer.duration+.6)*rate),rate);
- const voice=ctx.createBufferSource(),v=ctx.createGain();voice.buffer=buffer;v.gain.value=.84;voice.connect(v).connect(ctx.destination);voice.start(plan.lead);
+ const rate=buffer.sampleRate,ctx=new OfflineAudioContext(1,Math.ceil((plan.lead+buffer.duration+.6)*rate),rate);
  const harmonics=inst==='piano'?[0,1,.5,.22,.14,.06]:inst==='guitar'?[0,1,.58,.12,.29,.09,.08]:[0,1,.06,.1,.014];
  const wave=ctx.createPeriodicWave(new Float32Array(harmonics.length),Float32Array.from(harmonics));
  let power=0,count=0;for(let i=0,ch=buffer.getChannelData(0);i<ch.length;i+=48){power+=ch[i]*ch[i];count++}
@@ -147,19 +168,40 @@ async function render(buffer,inst,plan){
  osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(end)}
  return ctx.startRendering()
 }
-function wav(buffer){
- const x=buffer.getChannelData(0),bytes=new ArrayBuffer(44+2*x.length),d=new DataView(bytes);
+function mixWav(voice,backing,lead){
+ const channels=Array.from({length:voice.numberOfChannels},(_,i)=>voice.getChannelData(i));
+ const count=channels.length,rate=voice.sampleRate,start=Math.round(lead*rate);
+ const music=backing.getChannelData(0),frames=music.length,block=count*3,length=frames*block;
+ // One fixed gain for the whole take keeps vocal dynamics and stereo balance intact.
+ let peak=1;
+ for(const channel of channels){
+   for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]+music[start+i]));
+ }
+ for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(music[i]));
+ const header=new ArrayBuffer(44),d=new DataView(header);
  function str(i,s){for(let j=0;j<s.length;j++)d.setUint8(i+j,s.charCodeAt(j))}
- str(0,'RIFF');d.setUint32(4,bytes.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,buffer.sampleRate,true);d.setUint32(28,2*buffer.sampleRate,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,x.length*2,true);
- let peak=1;for(const v of x)peak=Math.max(peak,Math.abs(v));for(let i=0;i<x.length;i++)d.setInt16(44+2*i,Math.round(x[i]*32767/peak),true);
- return new Blob([bytes],{type:'audio/wav'})
+ str(0,'RIFF');d.setUint32(4,36+length+(length%2),true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,count,true);d.setUint32(24,rate,true);d.setUint32(28,block*rate,true);d.setUint16(32,block,true);d.setUint16(34,24,true);str(36,'data');d.setUint32(40,length,true);
+ const parts=[header],scale=8388607/peak;
+ for(let pos=0;pos<frames;pos+=65536){
+   const n=Math.min(65536,frames-pos),bytes=new Uint8Array(n*block);let dst=0;
+   for(let j=0;j<n;j++){
+     const i=pos+j,k=i-start,hasVoice=k>=0 && k<voice.length;
+     for(const channel of channels){
+       const sample=Math.round((music[i]+(hasVoice?channel[k]:0))*scale);
+       bytes[dst++]=sample;bytes[dst++]=sample>>8;bytes[dst++]=sample>>16;
+     }
+   }
+   parts.push(new Blob([bytes]));
+ }
+ if(length%2)parts.push(new Uint8Array(1));
+ return new Blob(parts,{type:'audio/wav'})
 }
 $('make').onclick=async()=>{lock(true);$('player').pause();
  try{status('מנתח את גובה הצליל והפעימות…');analysis??=await analyse(source);
  const inst=document.querySelector('[name=inst]:checked').value;
  const pattern=lastPattern<0?Math.floor(Math.random()*6):(lastPattern+1+Math.floor(Math.random()*5))%6;
  const plan=arrangement(analysis,source.duration,inst,pattern);status('מעבד את הפתיח והליווי…');
- const mixed=await render(source,inst,plan),url=URL.createObjectURL(wav(mixed));$('player').src=url;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=url;lastPattern=pattern;
+ const backing=await render(source,inst,plan),url=URL.createObjectURL(mixWav(source,backing,plan.lead));$('player').src=url;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=url;lastPattern=pattern;
  $('take').textContent='גרסה '+(++version)+' · '+names[inst];$('details').textContent='קצב משוער '+Math.round(60/analysis.beat)+' פעימות בדקה · פתיח של '+plan.lead.toFixed(1)+' שניות';
  $('result').hidden=false;$('make').textContent='יצירת ליווי אחר';status('הגרסה מוכנה להאזנה')
  }catch(e){status(e.message||'יצירת הליווי נכשלה. נסו שוב.')}finally{lock(false)}};
