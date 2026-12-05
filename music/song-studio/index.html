@@ -4,14 +4,15 @@
 <title>לצד הקול · אולפן ליווי אישי</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101817;color:#f3f1e7;font:1rem/1.6 Arial,sans-serif}main,header{max-width:960px;margin:auto;padding:0 24px}header{height:76px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #394543;font-weight:bold}header span{font-weight:normal;color:#b5c7bf}.mark{color:#ffbd86;letter-spacing:2px;font-size:1.65rem;direction:ltr}main{padding-bottom:48px}h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1.05;letter-spacing:-.055em;margin:46px 0 12px}p{margin:4px 0 18px;color:#bfcfc7}h2,legend{font-weight:bold;font-size:1.2rem;margin:0 0 12px}.scope{background:#192b27;border:1px solid #426057;border-radius:18px;padding:20px 24px;margin:26px 0 16px}.scope strong{color:#b8e7cf}canvas{width:100%;height:90px;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#1c2624;border:1px solid #394743;border-radius:16px;padding:22px}fieldset{border:0;padding:0;margin:0;min-width:0}button,.upload,.choice{font:inherit;font-weight:bold;cursor:pointer;border:1px solid #607069;border-radius:9px;padding:9px 16px;background:#293631;color:#f4f4ea;display:inline-flex;align-items:center;justify-content:center;gap:7px}button:hover:enabled,.upload:hover,.choice:hover{border-color:#ebbc94}button:disabled,.upload.off{opacity:.5;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap}.choice{position:relative}.choice:has(input:checked){background:#c4e6d1;color:#152d21;border-color:#c4e6d1}.choice input,.upload input{position:absolute;width:1px;height:1px;opacity:0}.choice:focus-within,.upload:focus-within,button:focus-visible{outline:3px solid #ffa65e;outline-offset:3px}.accent{background:#ffbe89;color:#2a1d14;border:none}.action{margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.action p{margin:0}.status{font-size:.95rem}.result{margin-top:16px}audio{width:100%;margin-top:8px}.small{font-size:.93rem;margin:10px 0 0;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:620px){.grid{grid-template-columns:1fr}main,header{padding-inline:16px}h1{margin-top:30px}.card,.scope{padding:17px}}
+.settings{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px}.settings label{flex:1;min-width:130px;font-weight:bold}.settings select{display:block;margin-top:5px;width:100%;padding:9px;color:#f3f1e7;background:#293631;border:1px solid #607069;border-radius:8px;font:inherit}.export{display:inline-block;color:#c4e6d1;padding:8px 0;font-weight:bold}
 </style>
 <header><b class="mark" aria-hidden="true">♪ ≋</b> לצד הקול <span> / אולפן אישי</span></header>
 <main><h1>ליווי לשירה שלך</h1><p>מקליטים או מעלים שיר ובוחרים את הכלים שילוו אותו.</p>
 <section class="scope"><strong id="sourceName">ערוץ השירה</strong><canvas id="wave" aria-hidden="true"></canvas><small>ההקלטה ועיבוד הצליל מתבצעים במכשיר שלך.</small></section>
-<div class="grid"><section class="card"><h2>מקור השירה</h2><div class="row"><button id="rec">● הקלטה</button><label class="upload">העלאת קובץ<input aria-label="העלאת קובץ קול" id="file" type="file" accept="audio/*,.m4a,.wav,.mp3,.ogg,.webm,.aac,.flac"></label></div><p class="small">עד 5 דקות. שירה ברורה של קול יחיד תקל על זיהוי המנגינה.</p></section>
-<section class="card"><fieldset id="instruments"><legend>כלי הליווי</legend><div class="row"><label class="choice"><input type="checkbox" name="inst" value="piano" checked>פסנתר</label><label class="choice"><input type="checkbox" name="inst" value="guitar">גיטרה</label><label class="choice"><input type="checkbox" name="inst" value="flute">חליל צד</label><label class="choice"><input type="checkbox" name="inst" value="drums">תופים</label></div></fieldset><p class="small" id="selectionHint">בחרו כלי אחד עד ארבעה. הכלים ייכנסו ויצאו לפי השירה.</p></section></div>
-<div class="action"><button id="make" class="accent" disabled>יצירת ליווי</button><p class="status" id="status" role="status">ממתין להקלטה או לקובץ קול</p></div>
-<section class="card result" id="result" hidden><h2 id="take"></h2><p id="details"></p><audio id="player" controls></audio></section></main>
+<div class="grid"><section class="card"><h2>מקור השירה</h2><div class="row"><button id="rec">● הקלטה</button><label class="upload">העלאת קובץ<input aria-label="העלאת קובץ קול" id="file" type="file" accept="audio/*,.m4a,.wav,.mp3,.ogg,.webm,.aac,.flac"></label><button id="reset" disabled>איפוס הקלטה</button></div><p class="small">עד 5 דקות. שירה ברורה של קול יחיד תקל על זיהוי המנגינה.</p></section>
+<section class="card"><fieldset id="instruments"><legend>כלי הליווי</legend><div id="choices" class="row"></div></fieldset><p class="small" id="selectionHint">אפשר לבחור בכל שילוב של כלים. הכלים ייכנסו ויצאו לפי השירה.</p></section></div>
+<section class="card settings"><label>סגנון הליווי<select id="style"></select></label><label>משקל<select id="meter" dir="ltr"></select></label></section><div class="action"><button id="make" class="accent" disabled>יצירת ליווי</button><p class="status" id="status" role="status">ממתין להקלטה או לקובץ קול</p></div>
+<section class="card result" id="result" hidden><h2 id="take"></h2><p id="details"></p><audio id="player" controls></audio><a class="export" id="exportMix" download>ייצוא השירה והליווי ל־WAV</a></section></main>
 <script id="analysisWorker" type="text/plain">
 // Pitch and attack envelopes on a common 20 ms grid.
 onmessage=({data:x})=>{
@@ -77,12 +78,31 @@ onmessage=({data:x})=>{
 </script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), names={piano:'פסנתר',guitar:'גיטרה',flute:'חליל צד',drums:'תופים'};
+const $=id=>document.getElementById(id), names={piano:'פסנתר',guitar:'גיטרה אקוסטית',electric:'גיטרה חשמלית',bass:'גיטרה בס',flute:'חליל צד',clarinet:'קלרינט',sax:'סקסופון',drums:'תופים'};
+// Groove cells are indexed in eighth notes (triplet subdivisions in compound time).
+const styles={
+ pop:{name:'פופ',kick:[0,4],snare:[2,6],comp:[0,3,4,6],bass:[0,4,7],swing:.50,gate:.72},
+ rock:{name:'רוק',kick:[0,3,4,5],snare:[2,6],comp:[0,2,4,5,6],bass:[0,2,4,6],swing:.50,gate:.86},
+ ballad:{name:'בלדה',kick:[0],snare:[4],comp:[0,2,4,6],bass:[0,4],swing:.52,gate:1.38},
+ jazz:{name:"ג'אז",kick:[0,4],snare:[3,6],comp:[1,4,7],bass:[0,2,4,6],swing:.66,gate:.62},
+ bossa:{name:'בוסה נובה',kick:[0,3,4,7],snare:[2,5],comp:[0,3,6],bass:[0,3,4,7],swing:.50,gate:.62},
+ samba:{name:'סמבה',kick:[0,2,4,6],snare:[1,3,6,7],comp:[1,3,4,7],bass:[0,2,5,6],swing:.52,gate:.48},
+ mediterranean:{name:'ים תיכוני',kick:[0,1,4],snare:[2,5,6],comp:[0,2,5,7],bass:[0,4,6],swing:.50,gate:.74},
+ soul:{name:'מוסיקה שחורה',kick:[0,3,5],snare:[2,6],comp:[1,3,6],bass:[0,3,5,7],swing:.58,gate:.89},
+ latin:{name:'לטיני',kick:[0,3,6],snare:[2,4,7],comp:[0,3,5,6],bass:[0,3,6],swing:.50,gate:.58}
+};
+const meters={'4/4':[2,2,2,2],'3/4':[2,2,2],'6/8':[3,3],'5/4':[2,2,2,2,2],'2/4':[2,2],'7/8':[2,2,3],'12/8':[3,3,3,3]};
+for(const [key,name] of Object.entries(names)){
+ const label=document.createElement('label'),input=document.createElement('input');label.className='choice';input.type='checkbox';input.name='inst';input.value=key;input.checked=key==='piano';
+ label.append(input,name);$('choices').append(label);
+}
+for(const [key,style] of Object.entries(styles))$('style').add(new Option(style.name,key));
+for(const key of Object.keys(meters))$('meter').add(new Option(key,key));
 function selection(){return Array.from(document.querySelectorAll('[name=inst]:checked'),input=>input.value)}
 $('instruments').onchange=()=>{lock(false);$('selectionHint').textContent=selection().length?'הכלים ייכנסו ויצאו לפי השירה.':'בחרו לפחות כלי אחד ליצירת הליווי.'};
 let context,source,analysis,recorder,timer,outputUrl,version=0,busy=false,lastPattern=-1;
 function status(s){$('status').textContent=s}
-function lock(value,recording=false){busy=value;$('make').disabled=value||!source||!selection().length;$('rec').disabled=value&&!recording;$('file').disabled=value;$('file').parentElement.classList.toggle('off',value);$('instruments').disabled=value}
+function lock(value,recording=false){busy=value;$('make').disabled=value||!source||!selection().length;$('rec').disabled=value&&!recording;$('file').disabled=value;$('file').parentElement.classList.toggle('off',value);$('instruments').disabled=value;$('style').disabled=value;$('meter').disabled=value;$('reset').disabled=recording?false:value||!source}
 function graph(){
  const c=$('wave'),w=c.width=Math.round(c.clientWidth*devicePixelRatio),h=c.height=Math.round(c.clientHeight*devicePixelRatio),g=c.getContext('2d');
  g.strokeStyle='#486056';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
@@ -94,6 +114,14 @@ function graph(){
 window.addEventListener('resize',graph);graph();
 async function audioContext(){context??=new AudioContext();if(context.state==='suspended')await context.resume();return context}
 function clearMix(){ $('player').pause();$('result').hidden=true;$('player').removeAttribute('src');$('player').load();if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;version=0;lastPattern=-1;$('make').textContent='יצירת ליווי'}
+$('reset').onclick=()=>{
+ if(recorder?.state==='recording'){
+   recorder.onstop=null;recorder.ondataavailable=null;recorder.onerror=null;recorder.stop();clearInterval(timer);
+   recorder.stream.getTracks().forEach(t=>t.stop());$('rec').textContent='● הקלטה';
+ }
+ recorder=null;clearMix();source=null;analysis=null;$('exportMix').removeAttribute('href');$('file').value='';
+ $('sourceName').textContent='ערוץ השירה';graph();lock(false);status('ממתין להקלטה או לקובץ קול');
+};
 async function accept(blob,name){
  lock(true);status('קורא את קטע הקול…');
  try{const ctx=await audioContext(),bytes=await blob.arrayBuffer(),header=new DataView(bytes);
@@ -143,10 +171,10 @@ async function analyse(buffer){
  return new Promise((resolve,reject)=>{const worker=new Worker(url);function finish(){worker.terminate();URL.revokeObjectURL(url)}
  worker.onmessage=({data})=>{finish();data.error?reject(Error(data.error)):resolve(data)};worker.onerror=()=>{finish();reject(Error('ניתוח הצליל נכשל. נסו שוב.'))};worker.postMessage(samples,[samples.buffer])})
 }
-function harmony(a,duration){
- const hist=Array(12).fill(0),bars=Array.from({length:Math.ceil(a.pulses.length/4)},()=>Array(12).fill(0));
+function harmony(a,barStarts){
+ const hist=Array(12).fill(0),bars=Array.from({length:barStarts.length},()=>Array(12).fill(0));
  let bar=0;
- a.pitches.forEach((p,i)=>{while(a.pulses[(bar+1)*4]?.time<=i*.02)bar++;if(p==null)return;const pc=(Math.round(p)%12+12)%12,w=a.energy[i];hist[pc]+=w;bars[bar][pc]+=w});
+ a.pitches.forEach((p,i)=>{while(barStarts[bar+1]<=i*.02)bar++;if(p==null)return;const pc=(Math.round(p)%12+12)%12,w=a.energy[i];hist[pc]+=w;bars[bar][pc]+=w});
  const profiles=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]];
  let best=-Infinity,root=0,minor=0;
  profiles.forEach((profile,m)=>{const mean=profile.reduce((a,b)=>a+b)/12,norm=Math.sqrt(profile.reduce((a,b)=>a+(b-mean)**2,0));for(let r=0;r<12;r++){const score=hist.reduce((s,v,i)=>s+v*(profile[(i-r+12)%12]-mean)/norm,0);if(score>best){best=score;root=r;minor=m}}});
@@ -154,48 +182,108 @@ function harmony(a,duration){
  const choices=degrees.map(d=>[d,d+2,d+4].map(k=>48+root+scale[k%7]+12*Math.floor(k/7)));
  let prev=0;return bars.map(bar=>{let best=-Infinity,chosen=0;const total=bar.reduce((s,x)=>s+x,0)||1;choices.forEach((ch,j)=>{const score=ch.reduce((s,n)=>s+bar[n%12]/total,0)+(j===0?.07:0)+(j===prev?.04:0);if(score>best){best=score;chosen=j}});prev=chosen;return choices[chosen]})
 }
-function arrangement(a,duration,selected,pattern){
- const chords=harmony(a,duration),pulses=a.pulses,events=[];
+function metricGrid(pulses,duration,meter){
+ const groups=meters[meter],compound=meter==='6/8'||meter==='12/8';
+ const pulseSpan=groups.map(n=>compound?1:n/2);
  const opening=pulses.slice(0,4).map(p=>p.beat).sort((a,b)=>a-b);
- const introBeat=opening[Math.floor(opening.length/2)],lead=4*introBeat;
- const peak=Math.max(...a.energy);
- const bars=chords.map((ch,index)=>{
-   const first=Math.floor(pulses[index*4].time/.02),end=Math.min(a.energy.length,Math.max(first+1,Math.ceil((pulses[index*4+4]?.time??duration)/.02)));
-   let sum=0,notes=0,last=null;
-   for(let i=first;i<end;i++){
-     sum+=a.energy[i]**2;
-     const pitch=a.pitches[i];
-     if(pitch!==null && (last===null||Math.abs(pitch-last)>1.6)){notes++;last=pitch}
-     if(pitch===null)last=null;
+ const initialBeat=opening[Math.floor(opening.length/2)],barLength=pulseSpan.reduce((a,b)=>a+b);
+ const introBars=Math.max(1,Math.ceil(1.8/(initialBeat*barLength))),lead=introBars*barLength*initialBeat;
+ function clock(position){
+   if(position<0)return position*initialBeat;
+   const index=Math.min(Math.floor(position),pulses.length-1);
+   return pulses[index].time+(position-index)*pulses[index].beat;
+ }
+ const beats=[],starts=[];
+ let position=-introBars*barLength,bar=-introBars;
+ while(position<0 || clock(position)<duration){
+   if(bar>=0)starts.push(clock(position));
+   let cell=0;
+   for(let group=0;group<groups.length;group++){
+     const intro=bar<0,time=clock(position),next=position+pulseSpan[group];
+     if(time>=duration)break;
+     const beat=intro?initialBeat*pulseSpan[group]:clock(next)-time;
+     beats.push({time,beat,bar,group,cell,division:groups[group]});cell+=groups[group];position=next;
    }
-   return {level:Math.sqrt(sum/(end-first)),density:notes/Math.max(.5,(end-first)*.02)};
+   bar++;
+ }
+ return {beats,starts,lead}
+}
+function vocalDynamics(a,beats){
+ const stats=beats.map(({time,beat})=>{
+   const start=Math.max(0,Math.floor(time/.02)),end=Math.min(a.energy.length,Math.ceil((time+beat)/.02));
+   let power=0,notes=0,pitch=0;
+   for(let i=start;i<end;i++){
+     power+=a.energy[i]**2;
+     if(a.pitches[i]!=null){pitch+=a.pitches[i];notes++}
+   }
+   return {rms:Math.sqrt(power/Math.max(1,end-start)),pitch:notes?pitch/notes:0};
  });
- const levels=bars.map(b=>b.level).sort((x,y)=>x-y),reference=Math.max(peak*.04,levels[Math.floor((levels.length-1)*.85)]);
- const times=[...Array.from({length:4},(_,i)=>({time:(i-4)*introBeat,beat:introBeat})),...pulses];
- for(let i=0;i<times.length;i++){
-   const intro=i<4,k=i%4,bar=Math.max(0,Math.floor((i-4)/4)),{time,beat}=times[i];
-   const {level,density}=bars[bar],ch=chords[bar],strength=Math.min(1,level/reference);
-   if(!intro && level<peak*.025)continue;
-   const full=!intro && (strength>.82 || (density>3 && strength>.6));
-   const gain=(intro?.72:.35+.65*strength)/Math.sqrt(full?selected.length:1);
+ const sorted=stats.filter(p=>p.rms>.001).map(p=>p.rms).sort((a,b)=>a-b);
+ const pitches=stats.filter(p=>p.pitch).map(p=>p.pitch).sort((a,b)=>a-b);
+ const quantile=(values,q)=>values[Math.floor((values.length-1)*q)]||0;
+ const reference=Math.max(.001,quantile(sorted,.95)),midPitch=quantile(pitches,.5);
+ const strength=stats.map(p=>Math.min(1,p.rms/reference)*(.88+.12*Math.max(0,Math.min(1,(p.pitch-midPitch)/7))));
+ const peaks=new Set();let last=-10;
+ for(let i=1;i<strength.length;i++){
+   const floor=Math.min(...strength.slice(Math.max(0,last,i-8),i));
+   const nearby=strength.slice(i,i+4);
+   if(i-last>=5 && strength[i]>.74 && strength[i]-floor>.20 && strength[i]>=Math.max(...nearby)-.065){
+     peaks.add(i);last=i;
+   }
+ }
+ return strength.map((level,i)=>({level,peak:peaks.has(i),build:peaks.has(i+1)?1:peaks.has(i+2)?.55:0}));
+}
+function arrangement(a,duration,selected,pattern,styleKey='pop',meter='4/4'){
+ const style=styles[styleKey],{beats,starts,lead}=metricGrid(a.pulses,duration,meter);
+ const chords=harmony(a,starts),events=[],dynamics=vocalDynamics(a,beats.filter(b=>b.bar>=0));
+ let sung=0;
+ for(const {time,beat,bar,group,cell,division} of beats){
+   const intro=bar<0,ch=chords[Math.max(0,bar)],{level,peak,build}=intro?{level:.48,peak:false,build:0}:dynamics[sung++];
+   if(!intro&&level<.035&&!build)continue;
+   const down=group===0,full=!intro && level>.66;
    for(const inst of selected){
-     const primary=inst===selected[0],solo=selected.length===1;
-     if(!primary&&!full && !(inst==='flute' && !intro && k===3 && density<2.8))continue;
-     const t=lead+time;
-     function add(offset,n,d,v){if(t+offset<lead+duration)events.push({inst,t:t+offset,n,d,v:v*gain})}
-     if(inst==='drums'){
-       if(full || k%2===pattern%2 || intro && k===0)add(0,k%2?'snare':'kick',.15,k%2?.18:.26);
-       if(full||solo)add((pattern%3===0?.25:.5)*beat,'hat',.07,.10);
-     }else if(inst==='flute'){
-       if(intro || solo || k>=2 || density<1.2)add(pattern%2*.18*beat,ch[(k+pattern)%3]+12,beat*(full?.55:.88),.15);
-     }else if(inst==='guitar'){
-       const off=full && !primary?.48*beat:0;
-       if(k%2===pattern%2 || full)ch.forEach((n,j)=>add(off+j*.018,n,beat*.62,.12));
-       else add(0,ch[(k+pattern)%3],beat*.8,.15);
-     }else{
-       if(k%2===0)add(0,ch[0]-12,beat*1.1,.20);
-       if(full || k===pattern%4)ch.slice(1).forEach((n,j)=>add(j*.012,n,beat*.78,.13));
-       else add((pattern%2)*.25*beat,ch[(k+pattern)%3],beat*.85,.16);
+     const primary=inst===selected[0],wind=['flute','clarinet','sax'].includes(inst);
+     if(!primary&&!full && !(inst==='drums'&&build) && !(wind && !intro && group===meters[meter].length-1 && level>.3))continue;
+     const gain=(intro?.60:.27+.73*level)/Math.sqrt(full?selected.length:1);
+     function add(offset,n,d,v){
+       const t=lead+time+offset;
+       if(t>=0&&t<lead+duration)events.push({inst,t,n,d,v:v*gain});
+     }
+     for(let step=0;step<division;step++){
+       const secondHalf=meter==='2/4'&&Math.abs(bar)%2===1?4:0;
+       const slot=(secondHalf+cell+step)%8,first=step===0;
+       const offset=division===2 && step===1?style.swing*beat:step*beat/division;
+       const accent=down&&first,degree=(group+step+pattern)%3;
+       if(inst==='drums'){
+         if(accent||style.kick.includes(slot)&&(full||first))add(offset,'kick',.2,accent?.31:.23);
+         if(style.snare.includes(slot)&&(full||!down))add(offset,'snare',.19,full?.25:.13);
+         if(full||first)add(offset,'hat',.08,first?.11:.08);
+         if(full&&first&&group===pattern%meters[meter].length)add(beat*(.23+.045*pattern),'hat',.07,.095);
+         if(build && (step || build===1)){
+           add(offset,'tom',.15,.15+.13*build);
+           if(build===1)add(offset+beat/division*.5,'snare',.12,.21+.05*step);
+         }
+         if(peak&&first)add(0,'crash',.6,.48);
+       }else if(inst==='bass'){
+         if(accent||style.bass.includes(slot))add(offset,ch[accent?0:degree]-12*(ch[accent?0:degree]>56?2:1),beat*.65*style.gate,.27);
+       }else if(wind){
+         const register=inst==='flute'?12:inst==='sax'?-12:0;
+         if((first&&(primary||peak||group%2===pattern%2)) || (!first&&peak&&step===division-1))
+           add(offset,ch[(degree+(inst==='clarinet'?1:0))%3]+register,beat*style.gate*(peak?.62:.88),.15);
+       }else if(accent||style.comp.includes(slot)){
+         if(inst==='guitar'){
+           const strings=pattern%2?[...ch].reverse():ch;
+           strings.forEach((n,j)=>add(offset+j*(.009+.003*pattern),n+(j===2&&pattern>=3?12:0),beat*style.gate*.7,.11));
+         }
+         else if(inst==='electric'){
+           add(offset,accent?ch[0]:ch[degree],beat*style.gate*(.52+.05*pattern),.15);
+           if(full||styleKey==='rock')add(offset+.006,ch[0]+7,beat*style.gate*.6,.10);
+         }else{
+           if(accent)add(offset,ch[0]-12,beat*style.gate,.17);
+           if(full&&first)ch.slice(1).forEach(n=>add(offset,n,beat*.7*style.gate,.12));
+           else add(offset,ch[degree],beat*style.gate*.8,.17);
+         }
+       }
      }
    }
  }
@@ -203,14 +291,14 @@ function arrangement(a,duration,selected,pattern){
 }
 function drumSounds(ctx){
  const sounds={};
- for(const [name,duration] of [['kick',.26],['snare',.18],['hat',.085]]){
+ for(const [name,duration] of [['kick',.26],['snare',.18],['hat',.085],['tom',.24],['crash',.72]]){
    const sample=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),x=sample.getChannelData(0);
    let seed=87,previous=0,phase=0;
    for(let i=0;i<x.length;i++){
      const t=i/ctx.sampleRate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
      const noise=seed/2147483648-1,bright=(noise-previous)*.5;previous=noise;
      phase+=2*Math.PI*(49+85*Math.exp(-t*45))/ctx.sampleRate;
-     const value=name==='kick'?Math.sin(phase):name==='snare'?.72*noise+.28*Math.sin(2*Math.PI*170*t):bright;
+     const value=name==='tom'?Math.sin(phase*2.1):name==='crash'?.7*bright+.3*Math.sin(t*17234)*Math.sin(t*14321):name==='kick'?Math.sin(phase):name==='snare'?.72*noise+.28*Math.sin(2*Math.PI*170*t):bright;
      x[i]=value*Math.min(1,t/.002)*Math.exp(-6*t/duration);
    }
    sounds[name]=sample;
@@ -220,7 +308,7 @@ function drumSounds(ctx){
 async function render(buffer,plan){
  const rate=buffer.sampleRate,ctx=new OfflineAudioContext(1,Math.ceil((plan.lead+buffer.duration+.6)*rate),rate);
  const waves={};
- for(const [name,harmonics] of Object.entries({piano:[0,1,.5,.22,.14,.06],guitar:[0,1,.58,.12,.29,.09,.08],flute:[0,1,.06,.1,.014]})){
+ for(const [name,harmonics] of Object.entries({piano:[0,1,.5,.22,.14,.06],guitar:[0,1,.58,.12,.29,.09,.08],flute:[0,1,.06,.1,.014],clarinet:[0,1,.02,.52,.015,.27,.01,.12],sax:[0,1,.68,.48,.33,.21,.14],electric:[0,1,.65,.56,.35,.29,.22,.16],bass:[0,1,.36,.14,.05]})){
    waves[name]=ctx.createPeriodicWave(new Float32Array(harmonics.length),Float32Array.from(harmonics));
  }
  const drums=plan.events.some(e=>e.inst==='drums')?drumSounds(ctx):null;
@@ -235,9 +323,9 @@ async function render(buffer,plan){
    const g=ctx.createGain(),amp=v*volume;g.connect(ctx.destination);
    if(inst==='drums'){const s=ctx.createBufferSource();s.buffer=drums[n];g.gain.value=amp;s.connect(g);s.start(t);continue}
    const osc=ctx.createOscillator();osc.setPeriodicWave(waves[inst]);osc.frequency.value=440*2**((n-69)/12);
-   const attack=inst==='flute'?.065:.009,end=t+d+.12;
+   const wind=['flute','clarinet','sax'].includes(inst),attack=wind?.055:.009,end=t+d+.12;
    g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(amp,t+attack);
-   g.gain.exponentialRampToValueAtTime(amp*(inst==='flute'?.8:inst==='guitar'?.12:.22),t+d);g.gain.exponentialRampToValueAtTime(.00001,end);
+   g.gain.exponentialRampToValueAtTime(amp*(wind?.8:inst==='guitar'?.12:.22),t+d);g.gain.exponentialRampToValueAtTime(.00001,end);
    osc.connect(g);osc.start(t);osc.stop(end)
  }
  return ctx.startRendering()
@@ -274,12 +362,12 @@ $('make').onclick=async()=>{lock(true);$('player').pause();
  try{status('מנתח את גובה הצליל והפעימות…');analysis??=await analyse(source);
  const inst=selection();
  const pattern=lastPattern<0?Math.floor(Math.random()*6):(lastPattern+1+Math.floor(Math.random()*5))%6;
- const plan=arrangement(analysis,source.duration,inst,pattern);status('מעבד את הפתיח והליווי…');
- const backing=await render(source,plan),url=URL.createObjectURL(mixWav(source,backing,plan.lead));$('player').src=url;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=url;lastPattern=pattern;
+ const styleKey=$('style').value,meter=$('meter').value;const plan=arrangement(analysis,source.duration,inst,pattern,styleKey,meter);status('מעבד את הפתיח והליווי…');
+ const backing=await render(source,plan),url=URL.createObjectURL(mixWav(source,backing,plan.lead));$('player').src=url;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=url;lastPattern=pattern;$('exportMix').href=url;$('exportMix').download=$('sourceName').textContent.replace(/\.[^.]+$/u,'')+'-ליווי-'+(version+1)+'.wav';
  const tempos=analysis.pulses.map(p=>Math.round(60/p.beat)).sort((x,y)=>x-y);
  const slow=tempos[Math.floor((tempos.length-1)*.1)],fast=tempos[Math.ceil((tempos.length-1)*.9)];
  $('take').textContent='גרסה '+(++version)+' · '+inst.map(key=>names[key]).join(' + ');
- $('details').textContent='קצב משוער '+(fast-slow<4?Math.round((slow+fast)/2):slow+'–'+fast)+' פעימות בדקה · פתיח של '+plan.lead.toFixed(1)+' שניות';
+ $('details').textContent=styles[styleKey].name+' · '+meter+' · קצב משוער '+(fast-slow<4?Math.round((slow+fast)/2):slow+'–'+fast)+' פעימות בדקה · פתיח של '+plan.lead.toFixed(1)+' שניות';
  $('result').hidden=false;$('make').textContent='יצירת ליווי אחר';status('הגרסה מוכנה להאזנה')
  }catch(e){status(e.message||'יצירת הליווי נכשלה. נסו שוב.')}finally{lock(false)}};
 </script></html>
