@@ -1,0 +1,18 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ביטויים בארמית | זינוק</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="words.css"></head><body>
+<div class="topbar"><div><div class="identity"><a class="wordmark" href="./"><img src="logo.svg" alt="">זינוק</a><span class="tagline">הכנה למבחן מחוננים בחטיבת הביניים</span></div><a class="navaction" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>לכל הנושאים</a></div></div>
+<main>
+<div class="heading row"><h1>ביטויים בארמית</h1><button id="reset" class="navaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></svg>סבב חדש</button></div>
+<div class="row progress"><strong id="position"></strong><span id="score"></span></div>
+<progress value="0" max="40" aria-label="שאלות שנענו"></progress>
+<div id="note" role="status" hidden></div>
+<section id="quiz">
+<div class="row"><span id="kind"></span><button class="listen" id="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>הקראת שאלה ותשובות</span></button></div>
+<div class="row prompt"><div><p id="instruction"></p><h2 id="question" tabindex="-1"></h2></div><button class="sound" id="read" aria-label="הקראת השאלה" title="הקראת השאלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></div>
+<div id="answers"></div>
+<div id="feedback" hidden><div aria-live="polite"><div class="row"><h3 id="result"></h3><button id="explain" class="sound" aria-label="הקראת ההסבר" title="הקראת ההסבר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></div><p id="meaning"></p><p id="explanation"></p></div>
+<button id="next" class="primary"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button></div>
+</section>
+<section hidden id="summary"><h2>סיימתם את הסבב!</h2><p></p><button class="primary" id="retry">תרגול חוזר של הטעויות <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button><div></div></section>
+<dialog><h2>להתחיל סבב חדש?</h2><p>ההתקדמות בסבב הזה תימחק והשאלות יתערבבו מחדש.</p><form method="dialog" class="row"><button class="navaction">ביטול</button><button class="primary" value="reset">התחלת סבב חדש</button></form></dialog>
+<footer><details><summary>על ההקראה</summary>ההקראה נוצרה בקול ממוחשב בעברית. ייתכנו הבדלי הגייה בארמית.<br><span dir="ltr">Voice: <a href="https://huggingface.co/thewh1teagle/piper-he-noa">Piper Hebrew Noa – thewh1teagle</a> · <a href="https://github.com/phonikud/phonikud">Phonikud</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></details></footer>
+</main><script src="questions.js"></script><script src="words.js"></script></body></html>

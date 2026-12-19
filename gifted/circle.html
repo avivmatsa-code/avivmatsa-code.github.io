@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מעבדת הפאי והמעגל | גיאומטריה אינטראקטיבית</title>
+    <link rel="stylesheet" href="math.css">
+    <link rel="stylesheet" href="shared.css">
+    <link rel="icon" href="logo.svg">
+    <style>
+        :root {
+            --font-heading: 'Rubik', sans-serif;
+            --font-body: 'Rubik', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: #f5f7ff;
+            min-height: 100vh;
+            color: #1e1b4b;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .heading-font {
+            font-family: var(--font-heading);
+        }
+
+        /* Ensure mathematical formulas always display LTR accurately inside RTL Hebrew text */
+        .math-ltr {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Custom stylized range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid #8b5cf6;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Drag and drop visual cues */
+        .draggable-chip {
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .draggable-chip:active {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #fae8ff !important;
+            border-color: #d946ef !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.2);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
+        }
+
+        .glow-pulse {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Tab navigation styling */
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 8px 20px -4px rgba(236, 72, 153, 0.45);
+            transform: translateY(-2px);
+        }
+
+        /* Smooth SVG transitions */
+        svg path, svg circle, svg rect, svg line {
+            transition: all 0.35s ease;
+        }
+    
+.topbar .wordmark{line-height:1.2}
+header h1{color:var(--ink)!important;background:none!important}
+header .tab-btn.active{background:#243969;color:white;box-shadow:0 2px 4px #17264a26}
+.tab-btn>span{font-size:0}
+.tab-btn>span:after{content:attr(data-index);font-size:14px}
+header nav{scrollbar-width:thin} header .tab-btn{flex-grow:1;justify-content:center}
+@media(max-width:800px){
+ header.sticky{position:static}
+ header nav{display:grid!important;grid-template-columns:1fr 1fr}
+ header .tab-btn{justify-content:flex-start;font-size:12px;padding:6px 4px;white-space:normal;text-align:right}
+ header .tab-btn>span:after{font-size:12px}
+ header .flex-wrap{gap:6px;padding:7px}
+ header .flex-wrap label{font-size:12px}
+ header .flex-wrap>div>span{display:none}
+ #globalRadiusSlider{width:74px;flex-grow:1}
+ #globalRadiusNumber{width:50px}
+ #resetRadiusBtn{font-size:11px}
+ main section>div,main section div.grid>div{min-width:0}
+ main .math-ltr{max-width:100%}
+ main section h2{font-size:21px;line-height:1.25}
+}
+</style>
+</head>
+<body class="pb-16"><div class="topbar"><div><div class="identity"><a class="wordmark" href="./"><img src="logo.svg" alt="">זינוק</a><span class="tagline">הכנה למבחן מחוננים בחטיבת הביניים</span></div><a class="navaction" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>לכל הנושאים</a></div></div>
+
+    <!-- Top Hero & Sticky Global Radius Controller -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 border-b border-purple-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Brand Title & Score -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-violet-600 via-fuchsia-500 to-pink-500 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                            π
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-l from-violet-700 via-fuchsia-600 to-cyan-600">
+                                מעבדת המעגל ופאי
+                            </h1>
+                            <p class="text-xs text-slate-500 font-medium">מסע גיאומטרי חכם בשש משימות</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Score Badge -->
+                    <div class="md:hidden flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+                        <span class="text-lg">⭐</span>
+                        <span dir="ltr" id="mobileScoreDisplay" class="font-bold text-amber-700 text-sm">0 / 41</span>
+                    </div>
+                </div>
+
+                <!-- Shared Global Radius Input Bar -->
+                <div class="flex flex-wrap items-center gap-3 bg-gradient-to-l from-violet-50 via-fuchsia-50 to-cyan-50 px-4 py-2 rounded-2xl border border-purple-200/70 shadow-inner">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-3 h-3 rounded-full bg-fuchsia-500"></span>
+                        <label for="globalRadiusNumber" class="font-bold text-sm text-indigo-950 whitespace-nowrap">
+                            רדיוס המעגל (<span class="math-ltr text-fuchsia-600">r</span>):
+                        </label>
+                    </div>
+                    <input
+                        type="range"
+                        id="globalRadiusSlider"
+                        min="1"
+                        max="50"
+                        step="0.5"
+                        value="6"
+                        class="w-28 sm:w-36"
+                        aria-label="סליידר לבחירת רדיוס"
+                    >
+                    <input
+                        type="number"
+                        id="globalRadiusNumber"
+                        min="1"
+                        max="50"
+                        step="0.5"
+                        value="6"
+                        class="w-16 text-center font-bold text-indigo-900 bg-white border-2 border-purple-300 rounded-xl py-1 px-2 focus:outline-none focus:border-fuchsia-500"
+                        aria-label="שדה מספרי לרדיוס"
+                    >
+                    <button
+                        id="resetRadiusBtn"
+                        class="text-xs font-semibold text-violet-700 hover:text-fuchsia-600 bg-white/80 hover:bg-white px-2.5 py-1 rounded-lg border border-purple-200 transition"
+                        title="החזר לברירת המחדל 6"
+                    >
+                        איפוס ל-6
+                    </button>
+                </div>
+
+                <!-- Desktop Score Badge -->
+                <div class="hidden md:flex items-center gap-2 bg-gradient-to-r from-amber-50 to-yellow-100 border border-amber-300/70 px-4 py-2 rounded-2xl shadow-sm">
+                    <span class="text-xl">⭐</span>
+                    <div class="leading-tight">
+                        <div class="text-[11px] text-amber-800 font-semibold">תרגילים שפתרתם</div>
+                        <div id="desktopScoreDisplay" class="font-extrabold text-amber-900 text-sm">0 מתוך 41</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs (6 Missions) -->
+            <nav class="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="משימות האתר">
+                <button onclick="switchTab(1)" id="tabBtn-1" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="1"></span> גילוי הפאי
+                </button>
+                <button onclick="switchTab(2)" id="tabBtn-2" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="2"></span> היקף מעגל
+                </button>
+                <button onclick="switchTab(3)" id="tabBtn-3" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="3"></span> שטח מעגל
+                </button>
+                <button onclick="switchTab(4)" id="tabBtn-4" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="4"></span> אתגר ההתאמות
+                </button>
+                <button onclick="switchTab(5)" id="tabBtn-5" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="5"></span> מעגל חסום בריבוע
+                </button>
+                <button onclick="switchTab(6)" id="tabBtn-6" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-purple-100 transition flex items-center gap-1.5">
+                    <span data-index="6"></span> ריבוע חסום במעגל
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 mt-6">
+
+        <!-- ==========================================
+             MISSION 1: WRAPPING SEMI-CIRCLES & DISCOVERING PI
+             (Note: ONLY place in the entire app mentioning 3.14!)
+             ========================================== -->
+        <section id="tab-1" class="tab-panel space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="flex flex-col lg:flex-row gap-8 items-center">
+                    <!-- Explanation & Interactive Controls -->
+                    <div class="lg:w-1/2 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700 text-xs font-bold">
+                            <span>✨ משימה ראשונה</span>
+                            <span>•</span>
+                            <span>מאיפה מגיע המספר פאי?</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">
+                            כמה רדיוסים נכנסים על גבי שפת המעגל?
+                        </h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            נניח שניקח חוט גמיש שאורכו שווה בדיוק לאורך הרדיוס (<span class="math-ltr text-fuchsia-600">r = <span class="dyn-r">6</span></span>), ונניח אותו לאורך שפת המעגל כמו קשת.
+                            במשימה הזו תגלי בעצמך כמה קשתות באורך רדיוס דרושות כדי להקיף <strong>חצי מעגל אחד</strong>, ואז תשלימי באותו אופן גם את <strong>חצי המעגל השני</strong>!
+                        </p>
+
+                        <!-- Current Phase Instruction Card -->
+                        <div id="m1StatusBox" class="p-4 rounded-2xl bg-gradient-to-l from-violet-50 to-fuchsia-50 border-2 border-violet-200 space-y-2">
+                            <div class="font-bold text-violet-900 flex items-center gap-2">
+                                <span id="m1PhaseIcon">🎯</span>
+                                <span id="m1PhaseTitle">שלב א׳: הקפת חצי המעגל העליון</span>
+                            </div>
+                            <p id="m1PhaseDesc" class="text-sm text-slate-700">
+                                גררי אל המעגל (או לחצי על הכפתור) <strong>קשת באורך רדיוס</strong> כדי להתחיל לעטוף את חצי המעגל העליון משמאל לימין.
+                            </p>
+                        </div>
+
+                        <!-- Draggable / Clickable Arc Pieces -->
+                        <div class="space-y-2">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">ארגז כלים (אפשר לגרור אל המעגל או ללחוץ):</p>
+                            <div class="flex flex-wrap gap-3">
+                                <button
+                                    id="btnAddRadiusArc"
+                                    draggable="true"
+                                    ondragstart="handleM1DragStart(event, 'radius')"
+                                    onclick="placeM1Arc('radius')"
+                                    class="draggable-chip flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold shadow-lg shadow-violet-500/30 hover:brightness-110"
+                                >
+                                    <span class="w-4 h-4 rounded-full bg-cyan-300 border-2 border-white"></span>
+                                    <span>קשת באורך רדיוס (<span class="math-ltr">r = <span class="dyn-r">6</span></span>)</span>
+                                </button>
+
+                                <button
+                                    id="btnAddRemainderArc"
+                                    draggable="true"
+                                    ondragstart="handleM1DragStart(event, 'remainder')"
+                                    onclick="placeM1Arc('remainder')"
+                                    class="draggable-chip flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-pink-500 text-white font-bold shadow-lg shadow-pink-500/30 hover:brightness-110"
+                                >
+                                    <span class="w-4 h-4 rounded-full bg-yellow-200 border-2 border-white"></span>
+                                    <span>קשת השארית (<span class="math-ltr">0.14r ≈ <span id="m1RemVal">0.84</span></span>)</span>
+                                </button>
+
+                                <button
+                                    onclick="resetMission1()"
+                                    class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+                                >
+                                    🔄 התחלה מחדש
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Toast for Mission 1 -->
+                        <div id="m1Feedback" class="hidden p-3.5 rounded-2xl text-sm font-semibold animate-pop"></div>
+                    </div>
+
+                    <!-- Interactive SVG Canvas for Wrapping Semi-Circles -->
+                    <div class="lg:w-1/2 w-full flex flex-col items-center">
+                        <div
+                            id="m1DropTarget"
+                            ondragover="handleM1DragOver(event)"
+                            ondragleave="handleM1DragLeave(event)"
+                            ondrop="handleM1Drop(event)"
+                            class="drop-zone w-full max-w-md bg-slate-50 rounded-3xl p-4 border-2 border-dashed border-purple-200 flex flex-col items-center relative"
+                        >
+                            <div class="text-xs font-bold text-purple-600 mb-1">אזור הנחה וגרירה אינטראקטיבי</div>
+                            <svg id="m1Svg" viewBox="0 0 420 380" class="w-full h-auto select-none">
+                                <!-- Background subtle grid circles -->
+                                <circle cx="210" cy="190" r="130" fill="#ffffff" stroke="#e2e8f0" stroke-width="10" />
+                                <!-- Horizontal diameter dividing into 2 semi-circles -->
+                                <line x1="80" y1="190" x2="340" y2="190" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="6 6" />
+
+                                <!-- Reference Radius Line -->
+                                <line x1="210" y1="190" x2="80" y2="190" stroke="#ec4899" stroke-width="3.5" />
+                                <circle cx="210" cy="190" r="5" fill="#1e1b4b" />
+                                <text x="145" y="180" text-anchor="middle" fill="#db2777" font-weight="800" font-size="14" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+
+                                <!-- Labels for Top & Bottom Semi-circles -->
+                                <text x="210" y="32" text-anchor="middle" fill="#64748b" font-weight="700" font-size="13">חצי מעגל ראשון (עליון)</text>
+                                <text x="210" y="356" text-anchor="middle" fill="#64748b" font-weight="700" font-size="13">חצי מעגל שני (תחתון)</text>
+
+                                <!-- Dynamic Arcs Group populated by JS -->
+                                <g id="m1ArcsGroup"></g>
+                            </svg>
+
+                            <!-- Progress Pill Counters -->
+                            <div class="w-full grid grid-cols-2 gap-3 mt-2 text-center">
+                                <div class="bg-white p-2.5 rounded-2xl border border-purple-100 shadow-sm">
+                                    <div class="text-xs text-slate-500 font-medium">חצי מעגל עליון</div>
+                                    <div id="m1TopCounter" class="font-bold text-indigo-900 text-sm mt-0.5 math-ltr">0</div>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-2xl border border-purple-100 shadow-sm">
+                                    <div class="text-xs text-slate-500 font-medium">חצי מעגל תחתון</div>
+                                    <div id="m1BottomCounter" class="font-bold text-indigo-900 text-sm mt-0.5 math-ltr">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grand Discovery Explanation Box (Unlocked/Highlighted on Completion, visible insight) -->
+                <div id="m1ConclusionCard" class="hidden mt-8 p-6 rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 text-white shadow-xl animate-pop">
+                    <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
+                        <div class="text-5xl">🎉</div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">פיצחת את סוד המעגל!</h3>
+                            <p class="text-white/95 leading-relaxed">
+                                ראית שבחצי מעגל נכנסות בדיוק <strong>3 קשתות באורך הרדיוס ועוד שארית קטנה של כ-<span class="math-ltr">0.14</span> מהרדיוס</strong> — כלומר סך הכל בקירוב <span class="math-ltr bg-white/20 px-2 py-0.5 rounded-lg">3.14 × r</span> (עבור הרדיוס שלך: <span class="math-ltr bg-white/20 px-2 py-0.5 rounded-lg" id="m1HalfCalc">3.14 × 6 = 18.84</span>).
+                                בשני חצאי המעגל יחד נכנס פעמיים היחס הזה!
+                            </p>
+                            <p class="text-amber-200 font-semibold leading-relaxed">
+                                💡 שימי לב לכלל של מתמטיקאים: המספר <span class="math-ltr">3.14</span> הוא רק קירוב (כי השארית האמיתית נמשכת עם אינסוף ספרות אחרי הנקודה!). לכן זו הפעם האחרונה שנזכיר אותו באתר — מעכשיו נשתמש אך ורק בסמל המדויק והאלגנטי <span class="math-ltr text-white bg-black/25 px-2 py-0.5 rounded-lg">π</span> (פאי) גם בתרגילים וגם בתוצאות!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MISSION 2: CIRCUMFERENCE CALCULATOR & 10 EXERCISES
+             ========================================== -->
+        <section id="tab-2" class="tab-panel hidden space-y-6">
+            <!-- Top Calculator & Visual Diagram Card -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold">
+                            <span>📏 משימה שנייה</span>
+                            <span>•</span>
+                            <span>מחשבון והסבר: היקף מעגל</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">חישוב היקף מעגל באמצעות <span class="math-ltr text-fuchsia-600">π</span></h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            ראינו שבחצי מעגל נכנסים <span class="math-ltr text-violet-700">π</span> רדיוסים. לכן במעגל שלם (שמורכב משני חצאי מעגל) אורך המסלול ההיקפי שווה לפעמיים <span class="math-ltr text-violet-700">π</span> כפול הרדיוס!
+                            מכיוון שקוטר המעגל (<span class="math-ltr">d</span>) שווה לפעמיים הרדיוס (<span class="math-ltr">d = 2r</span>), אפשר לכתוב את הנוסחה בשתי דרכים שקולות:
+                        </p>
+
+                        <!-- Formula Pills -->
+                        <div class="flex flex-wrap gap-3">
+                            <div class="px-4 py-2.5 rounded-2xl bg-violet-50 border border-violet-200 text-violet-900">
+                                <span class="text-xs block text-violet-600 font-semibold">לפי רדיוס:</span>
+                                <span class="math-ltr text-xl">C = 2 · π · r</span>
+                            </div>
+                            <div class="px-4 py-2.5 rounded-2xl bg-pink-50 border border-pink-200 text-pink-900">
+                                <span class="text-xs block text-pink-600 font-semibold">לפי קוטר:</span>
+                                <span class="math-ltr text-xl">C = π · d</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Global Radius Calculator Box -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-l from-cyan-50 via-indigo-50 to-fuchsia-50 border-2 border-indigo-200/80 space-y-2">
+                            <div class="text-xs font-bold text-indigo-600 uppercase">מחשבון חי (מתעדכן מהרדיוס בראש הדף)</div>
+                            <div class="flex flex-wrap items-center gap-4 text-lg sm:text-xl">
+                                <div>רדיוס: <span class="math-ltr text-fuchsia-600">r = <span class="dyn-r">6</span></span></div>
+                                <span class="text-slate-300">|</span>
+                                <div>קוטר: <span class="math-ltr text-indigo-600">d = <span id="calc2Diameter">12</span></span></div>
+                            </div>
+                            <div class="pt-2 border-t border-indigo-200/60 flex flex-wrap items-baseline gap-2">
+                                <span class="font-bold text-indigo-950">היקף המעגל:</span>
+                                <span id="calc2Steps" class="math-ltr text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-violet-700 to-pink-600">
+                                    C = 2 · π · 6 = 12π
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Diagram -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="w-full max-w-xs bg-slate-50 rounded-3xl p-4 border border-slate-200">
+                            <svg viewBox="0 0 280 260" class="w-full h-auto">
+                                <!-- Outer glowing circumference -->
+                                <circle id="svg2Circle" cx="140" cy="120" r="80" fill="#fdf4ff" stroke="#8b5cf6" stroke-width="6" />
+                                <!-- Diameter dashed -->
+                                <line id="svg2DiamLine" x1="60" y1="120" x2="220" y2="120" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 5" />
+                                <!-- Radius solid -->
+                                <line id="svg2RadLine" x1="140" y1="120" x2="220" y2="120" stroke="#ec4899" stroke-width="4" />
+                                <circle cx="140" cy="120" r="4.5" fill="#1e1b4b" />
+                                <!-- Labels -->
+                                <text x="180" y="110" text-anchor="middle" fill="#db2777" font-weight="800" font-size="14" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+                                <text x="140" y="25" text-anchor="middle" fill="#7c3aed" font-weight="800" font-size="15" direction="ltr">
+                                    C = <tspan id="svg2CircText">12π</tspan>
+                                </text>
+                                <!-- Unrolled visual hint bar -->
+                                <line x1="30" y1="235" x2="250" y2="235" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round" />
+                                <text x="140" y="253" text-anchor="middle" fill="#475569" font-weight="600" font-size="12">
+                                    היקף פרוס לקו ישר: <tspan id="svg2UnrolledText" direction="ltr" font-weight="800">12π</tspan>
+                                </text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10 Circumference Exercises -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-indigo-950">10 תרגילים לחישוב היקף מעגל</h3>
+                        <p class="text-sm text-slate-500">אפשר <strong>לגרור</strong> את התשובה הנכונה אל תיבת הפתרון, או פשוט <strong>ללחוץ</strong> עליה!</p>
+                    </div>
+                    <button onclick="resetQuiz('q2')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        🔄 איפוס תרגילים
+                    </button>
+                </div>
+                <div id="quiz2Container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MISSION 3: AREA CALCULATOR & 10 EXERCISES
+             ========================================== -->
+        <section id="tab-3" class="tab-panel hidden space-y-6">
+            <!-- Top Calculator & Diagram Card -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                            <span>🍕 משימה שלישית</span>
+                            <span>•</span>
+                            <span>מחשבון והסבר: שטח מעגל</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">למה שטח המעגל הוא <span class="math-ltr text-emerald-600">π · r²</span>?</h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            דמייני שאנחנו חותכים מגש פיצה עגול להמון משולשים (גזרות) דקים, ומסדרים אותם אחד הפוך מהשני כמו שיניים של רוכסן. מתקבלת צורה שמזכירה מאוד <strong>מלבן</strong>!
+                            הגובה של המלבן הוא הרדיוס <span class="math-ltr text-fuchsia-600">r</span>, והרוחב שלו הוא חצי מהיקף המעגל, כלומר <span class="math-ltr text-violet-700">π · r</span>.
+                            מכפלת האורך ברוחב נותנת את שטח המעגל:
+                        </p>
+
+                        <div class="inline-block px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                            <span class="text-xs block text-emerald-700 font-semibold">נוסחת שטח המעגל:</span>
+                            <span class="math-ltr text-2xl">S = (π · r) · r = π · r²</span>
+                        </div>
+
+                        <!-- Live Area Calculator -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-l from-emerald-50 via-teal-50 to-cyan-50 border-2 border-emerald-200/80 space-y-2">
+                            <div class="text-xs font-bold text-emerald-700 uppercase">מחשבון שטח חי (לפי הרדיוס בראש הדף)</div>
+                            <div class="text-base font-semibold text-slate-700">
+                                רדיוס נבחר: <span class="math-ltr text-fuchsia-600">r = <span class="dyn-r">6</span></span>
+                                <span class="mx-2 text-slate-300">|</span>
+                                רדיוס בריבוע: <span class="math-ltr text-emerald-700">r² = <span id="calc3RSq">36</span></span>
+                            </div>
+                            <div class="pt-2 border-t border-emerald-200/60 flex flex-wrap items-baseline gap-2">
+                                <span class="font-bold text-indigo-950">שטח המעגל:</span>
+                                <span id="calc3Steps" class="math-ltr text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 to-cyan-700">
+                                    S = π · 6² = 36π
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Area Diagram -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="w-full max-w-xs bg-slate-50 rounded-3xl p-4 border border-slate-200">
+                            <svg viewBox="0 0 280 265" class="w-full h-auto">
+                                <defs>
+                                    <radialGradient id="areaGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.8" />
+                                        <stop offset="100%" stop-color="#34d399" stop-opacity="0.45" />
+                                    </radialGradient>
+                                </defs>
+                                <!-- Filled Circle Area -->
+                                <circle id="svg3Circle" cx="140" cy="95" r="72" fill="url(#areaGrad)" stroke="#059669" stroke-width="3.5" />
+                                <!-- Sector lines to hint pizza slices -->
+                                <line x1="68" y1="95" x2="212" y2="95" stroke="#059669" stroke-opacity="0.25" stroke-width="1.5" />
+                                <line x1="140" y1="23" x2="140" y2="167" stroke="#059669" stroke-opacity="0.25" stroke-width="1.5" />
+                                <line x1="89" y1="44" x2="191" y2="146" stroke="#059669" stroke-opacity="0.25" stroke-width="1.5" />
+                                <line x1="191" y1="44" x2="89" y2="146" stroke="#059669" stroke-opacity="0.25" stroke-width="1.5" />
+
+                                <!-- Highlighted Radius -->
+                                <line id="svg3RadLine" x1="140" y1="95" x2="212" y2="95" stroke="#db2777" stroke-width="3.5" />
+                                <circle cx="140" cy="95" r="4" fill="#1e1b4b" />
+                                <text x="176" y="87" text-anchor="middle" fill="#be185d" font-weight="800" font-size="13" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+                                <text x="140" y="122" text-anchor="middle" fill="#065f46" font-weight="800" font-size="15" direction="ltr">
+                                    S = <tspan id="svg3AreaText">36π</tspan>
+                                </text>
+
+                                <!-- Mini Rearranged Rectangle Intuition -->
+                                <rect x="55" y="192" width="170" height="44" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
+                                <text x="140" y="218" text-anchor="middle" fill="#065f46" font-weight="700" font-size="12" direction="ltr">
+                                    (π · <tspan class="dyn-r">6</tspan>) × <tspan class="dyn-r">6</tspan> = <tspan id="svg3RectText">36π</tspan>
+                                </text>
+                                <text x="140" y="253" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">
+                                    פירוק לגזרות יוצר מלבן של חצי-היקף כפול רדיוס
+                                </text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10 Area Exercises -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-indigo-950">10 תרגילים לחישוב שטח מעגל</h3>
+                        <p class="text-sm text-slate-500">שימי לב היטב אם נתון בשאלה <strong>רדיוס</strong> או <strong>קוטר</strong>! גררי תשובה או לחצי עליה.</p>
+                    </div>
+                    <button onclick="resetQuiz('q3')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        🔄 איפוס תרגילים
+                    </button>
+                </div>
+                <div id="quiz3Container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MISSION 4: MATCHING 5 RADII & 5 DIAMETERS TO CIRCUMFERENCE & AREA
+             ========================================== -->
+        <section id="tab-4" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                            <span>🧩 משימה רביעית</span>
+                            <span>•</span>
+                            <span>היקף ושטח גם יחד</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">אתגר ההתאמה הכפול: 5 רדיוסים ו-5 קטרים</h2>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-3xl">
+                            לפנייך 10 מעגלים — בחמישה מהם נתון ה<strong>רדיוס</strong> ובחמישה נתון ה<strong>קוטר</strong>.
+                            התאימי לכל מעגל גם את <strong>ההיקף</strong> שלו וגם את <strong>השטח</strong> שלו!
+                            <br>
+                            <span class="text-violet-700 font-semibold">איך משחקים?</span> אפשר <strong>לגרור</strong> כרטיסייה מהמאגר אל המשבצת המתאימה, או <strong>ללחוץ על משבצת ריקה</strong> ולבחור תשובה מתוך הרשימה שנפתחת! (טיפ: עבור הרדיוס הנוכחי שלך <span class="math-ltr">r = <span class="dyn-r">6</span></span>, ההיקף הוא <span class="math-ltr" id="m4TipC">12π</span> והשטח הוא <span class="math-ltr" id="m4TipS">36π</span>).
+                        </p>
+                    </div>
+                    <button onclick="resetMission4()" class="self-start px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition whitespace-nowrap">
+                        🔄 איפוס לוח ההתאמות
+                    </button>
+                </div>
+
+                <!-- Draggable Answer Banks (Sticky inside section on desktop) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <div class="text-xs font-bold text-violet-700 mb-2 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+                            מאגר היקפים לגרירה (או לחצי על משבצת בטבלה לבחירה):
+                        </div>
+                        <div id="m4CircPool" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-700 mb-2 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                            מאגר שטחים לגרירה (או לחצי על משבצת בטבלה לבחירה):
+                        </div>
+                        <div id="m4AreaPool" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+                    </div>
+                </div>
+
+                <!-- 10 Matching Rows -->
+                <div id="m4RowsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MISSION 5: CIRCLE INSCRIBED IN A SQUARE
+             ========================================== -->
+        <section id="tab-5" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+                            <span>🟦 משימה חמישית</span>
+                            <span>•</span>
+                            <span>מעגל חסום בתוך ריבוע</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">השטח הכלוא בין הריבוע למעגל החסום בו</h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            כאשר מעגל חסום בתוך ריבוע, המעגל נוגע בדיוק בארבע צלעות הריבוע.
+                            לכן <strong>אורך צלע הריבוע שווה בדיוק לקוטר המעגל</strong>, כלומר <span class="math-ltr text-indigo-700">2r</span>!
+                            כדי למצוא את השטח הצבוע (שנמצא בתוך הריבוע אך מחוץ למעגל), נחסר משטח הריבוע המלא את שטח המעגל:
+                        </p>
+
+                        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+                            <div class="text-xs font-bold text-rose-700">דרך החישוב ההנדסית:</div>
+                            <div class="text-sm sm:text-base text-slate-800">
+                                1. צלע הריבוע היא <span class="math-ltr">a = 2r</span> ולכן שטח הריבוע הוא <span class="math-ltr">(2r)² = 4r²</span>.
+                            </div>
+                            <div class="text-sm sm:text-base text-slate-800">
+                                2. שטח המעגל החסום הוא <span class="math-ltr">π · r²</span>.
+                            </div>
+                            <div class="pt-1 font-bold text-rose-900 text-lg">
+                                שטח כלוא: <span class="math-ltr">S = 4r² - πr²</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculator -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-l from-rose-50 via-amber-50 to-orange-50 border-2 border-rose-200/80 space-y-2">
+                            <div class="text-xs font-bold text-rose-700 uppercase">מחשבון חי (לפי הרדיוס בראש הדף: <span class="math-ltr">r = <span class="dyn-r">6</span></span>)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-semibold text-slate-700">
+                                <div>צלע הריבוע: <span id="calc5Side" class="math-ltr text-indigo-700">2 · 6 = 12</span></div>
+                                <div>שטח הריבוע: <span id="calc5SqArea" class="math-ltr text-indigo-700">12² = 144</span></div>
+                                <div>שטח המעגל: <span id="calc5CircArea" class="math-ltr text-fuchsia-700">36π</span></div>
+                            </div>
+                            <div class="pt-2 border-t border-rose-200/60 flex flex-wrap items-baseline gap-2">
+                                <span class="font-bold text-indigo-950">השטח הכלוא בריבוע ומחוץ למעגל:</span>
+                                <span id="calc5Result" class="math-ltr text-xl sm:text-2xl text-rose-600">144 - 36π</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Diagram: Circle inside Square -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="w-full max-w-xs bg-slate-50 rounded-3xl p-4 border border-slate-200">
+                            <svg viewBox="0 0 280 270" class="w-full h-auto">
+                                <!-- Square (Shaded corners represent trapped area!) -->
+                                <rect x="55" y="35" width="170" height="170" rx="2" fill="#fda4af" stroke="#e11d48" stroke-width="3.5" />
+                                <!-- Inscribed Circle punches white/light out of the square -->
+                                <circle cx="140" cy="120" r="85" fill="#ffffff" stroke="#7c3aed" stroke-width="3.5" />
+                                <!-- Radius & Side Dimension Lines -->
+                                <line x1="140" y1="120" x2="225" y2="120" stroke="#db2777" stroke-width="3" />
+                                <circle cx="140" cy="120" r="4" fill="#1e1b4b" />
+                                <text x="182" y="112" text-anchor="middle" fill="#be185d" font-weight="800" font-size="13" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+                                <!-- Square Side Label -->
+                                <line x1="55" y1="222" x2="225" y2="222" stroke="#1e1b4b" stroke-width="2" />
+                                <line x1="55" y1="217" x2="55" y2="227" stroke="#1e1b4b" stroke-width="2" />
+                                <line x1="225" y1="217" x2="225" y2="227" stroke="#1e1b4b" stroke-width="2" />
+                                <text x="140" y="242" text-anchor="middle" fill="#1e1b4b" font-weight="800" font-size="13" direction="ltr">
+                                    2r = <tspan id="svg5SideText">12</tspan>
+                                </text>
+                                <text x="140" y="262" text-anchor="middle" fill="#e11d48" font-weight="700" font-size="12">
+                                    הפינות הוורודות = שטח ריבוע פחות שטח מעגל
+                                </text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Exercises -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-indigo-950">5 תרגילים: מעגל חסום בריבוע</h3>
+                        <p class="text-sm text-slate-500">חשבי את השטח הכלוא בריבוע שאינו במעגל (גררי תשובה או לחצי עליה).</p>
+                    </div>
+                    <button onclick="resetQuiz('q5')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        🔄 איפוס תרגילים
+                    </button>
+                </div>
+                <div id="quiz5Container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MISSION 6: SQUARE INSCRIBED IN A CIRCLE
+             ========================================== -->
+        <section id="tab-6" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">
+                            <span>💠 משימה שישית</span>
+                            <span>•</span>
+                            <span>ריבוע חסום בתוך מעגל</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-950">השטח הכלוא במעגל ומחוץ לריבוע החסום בו</h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            כאן כל ארבעת קודקודי הריבוע יושבים על שפת המעגל! שימי לב לטריק גיאומטרי מבריק: כאן צלע הריבוע <em>אינה</em> שווה לקוטר, אלא <strong>אלכסון הריבוע שווה לקוטר המעגל (<span class="math-ltr">2r</span>)</strong>!
+                        </p>
+
+                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                            <div class="text-xs font-bold text-indigo-700">איך מוצאים את שטח הריבוע מתוך הרדיוס בלי לחשב את הצלע?</div>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                שני אלכסוני הריבוע מאונכים זה לזה ומחלקים את הריבוע ל-<strong>4 משולשים ישרי זווית חופפים</strong> שבהם גם הבסיס וגם הגובה שווים לרדיוס <span class="math-ltr">r</span>!
+                                שטח משולש אחד הוא <span class="math-ltr">(r · r) / 2</span>, ולכן שטח 4 המשולשים יחד (כל הריבוע!) הוא בדיוק:
+                                <span class="math-ltr text-indigo-800 bg-white px-2 py-0.5 rounded-lg">4 · (r² / 2) = 2r²</span>
+                            </p>
+                            <div class="pt-1 font-bold text-indigo-950 text-lg">
+                                שטח כלוא במעגל: <span class="math-ltr">S = πr² - 2r²</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculator -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-l from-indigo-50 via-purple-50 to-fuchsia-50 border-2 border-indigo-200/80 space-y-2">
+                            <div class="text-xs font-bold text-indigo-700 uppercase">מחשבון חי (לפי הרדיוס בראש הדף: <span class="math-ltr">r = <span class="dyn-r">6</span></span>)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-semibold text-slate-700">
+                                <div>אלכסון הריבוע (קוטר): <span id="calc6Diag" class="math-ltr text-indigo-700">2 · 6 = 12</span></div>
+                                <div>שטח הריבוע (<span class="math-ltr">2r²</span>): <span id="calc6SqArea" class="math-ltr text-indigo-700">2 · 36 = 72</span></div>
+                                <div>שטח המעגל (<span class="math-ltr">πr²</span>): <span id="calc6CircArea" class="math-ltr text-fuchsia-700">36π</span></div>
+                            </div>
+                            <div class="pt-2 border-t border-indigo-200/60 flex flex-wrap items-baseline gap-2">
+                                <span class="font-bold text-indigo-950">השטח הכלוא במעגל ומחוץ לריבוע:</span>
+                                <span id="calc6Result" class="math-ltr text-xl sm:text-2xl text-indigo-700">36π - 72</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Diagram: Square inside Circle -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="w-full max-w-xs bg-slate-50 rounded-3xl p-4 border border-slate-200">
+                            <svg viewBox="0 0 280 270" class="w-full h-auto">
+                                <!-- Outer Circle (Shaded violet segments represent trapped area!) -->
+                                <circle cx="140" cy="125" r="88" fill="#c4b5fd" stroke="#6d28d9" stroke-width="3.5" />
+                                <!-- Inscribed Rotated Square (Diamond orientation clearly showing diagonals = 2r!) -->
+                                <polygon points="140,37 228,125 140,213 52,125" fill="#ffffff" stroke="#1e1b4b" stroke-width="3" />
+                                <!-- Perpendicular Diagonals splitting into 4 right triangles of legs r & r -->
+                                <line x1="52" y1="125" x2="228" y2="125" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
+                                <line x1="140" y1="37" x2="140" y2="213" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />
+                                <!-- Right angle symbol at center -->
+                                <polyline points="140,113 152,113 152,125" fill="none" stroke="#64748b" stroke-width="1.8" />
+                                <!-- Highlighted Radius leg -->
+                                <line x1="140" y1="125" x2="228" y2="125" stroke="#ec4899" stroke-width="3.5" />
+                                <circle cx="140" cy="125" r="4" fill="#1e1b4b" />
+                                <text x="184" y="117" text-anchor="middle" fill="#db2777" font-weight="800" font-size="13" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+                                <text x="126" y="85" text-anchor="end" fill="#475569" font-weight="700" font-size="12" direction="ltr">
+                                    r = <tspan class="dyn-r">6</tspan>
+                                </text>
+                                <text x="140" y="252" text-anchor="middle" fill="#5b21b6" font-weight="700" font-size="12">
+                                    4 הכיפות הסגולות = שטח מעגל פחות 4 משולשים
+                                </text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Exercises -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-purple-900/5 border border-purple-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-indigo-950">5 תרגילים: ריבוע חסום במעגל</h3>
+                        <p class="text-sm text-slate-500">חשבי את השטח הכלוא במעגל שאינו בריבוע (גררי תשובה או לחצי עליה).</p>
+                    </div>
+                    <button onclick="resetQuiz('q6')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        🔄 איפוס תרגילים
+                    </button>
+                </div>
+                <div id="quiz6Container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Selection Modal for Tap-to-Select in Mission 4 (Accessible touch/click alternative to Drag & Drop) -->
+    <div id="m4PickerModal" class="fixed inset-0 z-50 hidden bg-indigo-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-purple-100 animate-pop space-y-4">
+            <div class="flex items-center justify-between">
+                <h4 id="m4ModalTitle" class="font-bold text-lg text-indigo-950">בחירת תשובה</h4>
+                <button onclick="closeM4Modal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+            <p id="m4ModalSubtitle" class="text-sm text-slate-600"></p>
+            <div id="m4ModalOptions" class="flex flex-wrap gap-2.5"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           GLOBAL STATE & HELPER FUNCTIONS
+           ========================================================= */
+        let globalRadius = 6;
+        let activeTab = 1;
+
+        // Track completed exercises for the global star counter (Total = 1 (M1) + 10 (M2) + 10 (M3) + 10 (M4 rows) + 5 (M5) + 5 (M6) = 41)
+        const solvedMap = new Set();
+
+        function formatNum(n) {
+            return Number.isInteger(n) ? n.toString() : Number(n.toFixed(2)).toString();
+        }
+
+        function formatPiTerm(coeff) {
+            if (coeff === 0) return '0';
+            if (coeff === 1) return 'π';
+            return `${formatNum(coeff)}π`;
+        }
+
+        function updateGlobalScoreUI() {
+            saveProgress();
+            const count = solvedMap.size;
+            document.getElementById('mobileScoreDisplay').textContent = `${count} / 41`;
+            document.getElementById('desktopScoreDisplay').textContent = `${count} מתוך 41`;
+        }
+
+        /* =========================================================
+           TAB NAVIGATION
+           ========================================================= */
+        function switchTab(tabNum) {
+            activeTab = tabNum;
+            saveProgress();
+            if(window.scrollY>80)window.scrollTo(0,0);
+            for (let i = 1; i <= 6; i++) {
+                const panel = document.getElementById(`tab-${i}`);
+                const btn = document.getElementById(`tabBtn-${i}`);
+                if (i === tabNum) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('active');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('active');
+                }
+            }
+        }
+
+        /* =========================================================
+           GLOBAL RADIUS CONTROLLER (SHARED ACROSS ALL TABS)
+           ========================================================= */
+        const radiusSlider = document.getElementById('globalRadiusSlider');
+        const radiusNumber = document.getElementById('globalRadiusNumber');
+        const resetRadiusBtn = document.getElementById('resetRadiusBtn');
+
+        function setGlobalRadius(val) {
+            let parsed = parseFloat(val);
+            if (isNaN(parsed) || parsed <= 0) parsed = 1;
+            parsed = Math.max(1, Math.min(50, Math.round(parsed * 2) / 2));
+            globalRadius = parsed;
+
+            // Sync inputs
+            radiusNumber.value = globalRadius;
+            radiusSlider.value = globalRadius;
+
+            // Update all ".dyn-r" spans across the website
+            document.querySelectorAll('.dyn-r').forEach(el => {
+                el.textContent = formatNum(globalRadius);
+            });
+
+            // Refresh all 6 tabs' calculators & dynamic diagrams
+            updateMission1RadiusDisplay();
+            updateTab2Calculator();
+            updateTab3Calculator();
+            updateTab4Tip();
+            updateTab5Calculator();
+            updateTab6Calculator();
+            saveProgress();
+        }
+
+        radiusSlider.addEventListener('input', (e) => setGlobalRadius(e.target.value));
+        radiusNumber.addEventListener('change', (e) => {
+            setGlobalRadius(e.target.value || globalRadius);
+        });
+        resetRadiusBtn.addEventListener('click', () => setGlobalRadius(6));
+
+        /* =========================================================
+           MISSION 1: WRAPPING TWO SEMI-CIRCLES WITH RADIUS ARCS
+           (Note: ONLY Tab 1 uses 3.14 as requested!)
+           ========================================================= */
+        // Steps 0..3 = Top Semi-Circle (3 full radius arcs + 1 remainder arc)
+        // Steps 4..7 = Bottom Semi-Circle (3 full radius arcs + 1 remainder arc)
+        let m1Step = 0;
+
+        // Polar to Cartesian helper on SVG circle centered at (210, 190), R = 130
+        // Using angle in radians where PI is Left (80,190), PI/2 is Top (210,60), 0 is Right (340,190), -PI/2 is Bottom (210,320)
+        function polarPoint(cx, cy, r, angleRad) {
+            return {
+                x: cx + r * Math.cos(angleRad),
+                y: cy - r * Math.sin(angleRad)
+            };
+        }
+
+        function createArcPath(cx, cy, r, startAngle, endAngle) {
+            const start = polarPoint(cx, cy, r, startAngle);
+            const end = polarPoint(cx, cy, r, endAngle);
+            // Moving clockwise in screen coords (decreasing math angle) -> sweep-flag = 1
+            return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+        }
+
+        const m1ArcDefinitions = [
+            // Top semi-circle: from PI down to 0
+            { type: 'radius', start: Math.PI, end: Math.PI - 1, color: '#7c3aed', label: 'r' },
+            { type: 'radius', start: Math.PI - 1, end: Math.PI - 2, color: '#2563eb', label: 'r' },
+            { type: 'radius', start: Math.PI - 2, end: Math.PI - 3, color: '#0891b2', label: 'r' },
+            { type: 'remainder', start: Math.PI - 3, end: 0, color: '#f59e0b', label: '0.14r' },
+            // Bottom semi-circle: from 0 down to -PI
+            { type: 'radius', start: 0, end: -1, color: '#7c3aed', label: 'r' },
+            { type: 'radius', start: -1, end: -2, color: '#2563eb', label: 'r' },
+            { type: 'radius', start: -2, end: -3, color: '#0891b2', label: 'r' },
+            { type: 'remainder', start: -3, end: -Math.PI, color: '#f59e0b', label: '0.14r' }
+        ];
+
+        function showM1Feedback(msg, isSuccess) {
+            const box = document.getElementById('m1Feedback');
+            box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+            box.classList.add('border', isSuccess ? 'bg-emerald-50' : 'bg-rose-50', isSuccess ? 'text-emerald-800' : 'text-rose-800', isSuccess ? 'border-emerald-200' : 'border-rose-200');
+            box.textContent = msg;
+        }
+
+        function placeM1Arc(pieceType) {
+            if (m1Step >= 8) {
+                showM1Feedback('כבר הקפת את שני חצאי המעגל בהצלחה! לחצי על "התחלה מחדש" אם תרצי לנסות שוב.', true);
+                return;
+            }
+
+            const expected = m1ArcDefinitions[m1Step];
+            if (pieceType !== expected.type) {
+                if (expected.type === 'remainder') {
+                    showM1Feedback('שימי לב! קשת שלמה באורך רדיוס ארוכה מדי למרווח הקטנטן שנשאר עד קצה חצי המעגל. בחרי בקשת השארית (0.14r)!', false);
+                } else {
+                    showM1Feedback('עדיין יש הרבה מקום על חצי המעגל! נכניס קודם קשת שלמה באורך רדיוס (r) לפני השארית.', false);
+                }
+                return;
+            }
+
+            m1Step++; saveProgress();
+            renderM1Svg();
+
+            if (m1Step === 4) {
+                showM1Feedback('מעולה! השלמת חצי מעגל ראשון: 3 רדיוסים ועוד שארית 0.14r = 3.14 רדיוסים! עכשיו נקיף באותה צורה את חצי המעגל השני.', true);
+            } else if (m1Step === 8) {
+                solvedMap.add('m1-complete');
+                updateGlobalScoreUI();
+                showM1Feedback('אלופה! הקפת את שני חצאי המעגל במלואם!', true);
+                document.getElementById('m1ConclusionCard').classList.remove('hidden');
+            } else {
+                const countInHalf = m1Step % 4;
+                showM1Feedback(`נהדר! הונחה קשת רדיוס מספר ${countInHalf} על חצי המעגל הנוכחי.`, true);
+            }
+        }
+
+        function renderM1Svg() {
+            const group = document.getElementById('m1ArcsGroup');
+            group.innerHTML = '';
+
+            for (let i = 0; i < m1Step; i++) {
+                const seg = m1ArcDefinitions[i];
+                // Slight gap of 0.015 rad for clear visual separation between segments
+                const d = createArcPath(210, 190, 130, seg.start - 0.01, seg.end + 0.01);
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', seg.color);
+                path.setAttribute('stroke-width', '12');
+                path.setAttribute('stroke-linecap', 'round');
+                group.appendChild(path);
+
+                // End boundary tick dot
+                const endPt = polarPoint(210, 190, 130, seg.end);
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('cx', endPt.x.toFixed(2));
+                dot.setAttribute('cy', endPt.y.toFixed(2));
+                dot.setAttribute('r', '4.5');
+                dot.setAttribute('fill', '#ffffff');
+                dot.setAttribute('stroke', '#1e1b4b');
+                dot.setAttribute('stroke-width', '2');
+                group.appendChild(dot);
+
+                // Label outside the circle
+                const midAngle = (seg.start + seg.end) / 2;
+                const labelRadius = seg.type === 'remainder' ? 156 : 152;
+                const lblPt = polarPoint(210, 190, labelRadius, midAngle);
+                const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                txt.setAttribute('x', lblPt.x.toFixed(2));
+                txt.setAttribute('y', (lblPt.y + 4).toFixed(2));
+                txt.setAttribute('text-anchor', 'middle');
+                txt.setAttribute('fill', seg.color);
+                txt.setAttribute('font-weight', '800');
+                txt.setAttribute('font-size', seg.type === 'remainder' ? '12' : '13');
+                txt.setAttribute('direction', 'ltr');
+                txt.textContent = seg.type === 'remainder'
+                    ? `0.14r`
+                    : `r=${formatNum(globalRadius)}`;
+                group.appendChild(txt);
+            }
+
+            updateMission1CountersAndPhase();
+        }
+
+        function updateMission1CountersAndPhase() {
+            // Top counter text
+            const topSteps = Math.min(4, m1Step);
+            const botSteps = Math.max(0, m1Step - 4);
+
+            const formatHalfProgress = (steps) => {
+                if (steps === 0) return '0';
+                if (steps <= 3) return `${steps}r (${formatNum(steps * globalRadius)})`;
+                return `3.14r (≈ ${formatNum(3.14 * globalRadius)})`;
+            };
+
+            document.getElementById('m1TopCounter').textContent = formatHalfProgress(topSteps);
+            document.getElementById('m1BottomCounter').textContent = formatHalfProgress(botSteps);
+
+            // Phase Banner updates
+            const title = document.getElementById('m1PhaseTitle');
+            const desc = document.getElementById('m1PhaseDesc');
+
+            if (m1Step < 3) {
+                title.textContent = `שלב א׳: הקפת חצי המעגל העליון (${m1Step} מתוך 3 רדיוסים שלמים)`;
+                desc.innerHTML = 'הניחי קשתות באורך הרדיוס זו אחר זו לאורך חצי המעגל העליון.';
+            } else if (m1Step === 3) {
+                title.textContent = 'שלב א׳: השלמת השארית הקטנה בחצי המעגל העליון!';
+                desc.innerHTML = 'נכנסו 3 רדיוסים ונשאר מרווח קטנטן! הוסיפי את <strong>קשת השארית (0.14r)</strong> כדי לסגור חצי מעגל.';
+            } else if (m1Step < 7) {
+                title.textContent = `שלב ב׳: הקפת חצי המעגל התחתון (${m1Step - 4} מתוך 3 רדיוסים שלמים)`;
+                desc.innerHTML = 'עכשיו נעטוף באותו אופן בדיוק את חצי המעגל השני באמצעות קשתות באורך רדיוס.';
+            } else if (m1Step === 7) {
+                title.textContent = 'שלב ב׳: השארית האחרונה להשלמת המעגל כולו!';
+                desc.innerHTML = 'נשאר רק המרווח הקטן של חצי המעגל התחתון — הניחי את <strong>קשת השארית (0.14r)</strong>!';
+            } else {
+                title.textContent = 'המשימה הושלמה בהצלחה! שני חצאי המעגל מוקפים!';
+                desc.innerHTML = 'כל חצי מעגל הוא בקירוב <strong>3.14 רדיוסים</strong>, וביחד גילינו את היחס הקבוע פאי!';
+            }
+        }
+
+        function updateMission1RadiusDisplay() {
+            document.getElementById('m1RemVal').textContent = formatNum(0.14 * globalRadius);
+            document.getElementById('m1HalfCalc').textContent = `3.14 × ${formatNum(globalRadius)} = ${formatNum(3.14 * globalRadius)}`;
+            renderM1Svg();
+        }
+
+        function resetMission1() {
+            m1Step = 0; solvedMap.delete("m1-complete"); updateGlobalScoreUI();
+            document.getElementById('m1Feedback').classList.add('hidden');
+            document.getElementById('m1ConclusionCard').classList.add('hidden');
+            renderM1Svg();
+        }
+
+        // Drag & Drop handlers for Mission 1
+        function handleM1DragStart(e, pieceType) {
+            e.dataTransfer.setData('text/plain', pieceType);
+        }
+        function handleM1DragOver(e) {
+            e.preventDefault();
+            document.getElementById('m1DropTarget').classList.add('drag-over');
+        }
+        function handleM1DragLeave() {
+            document.getElementById('m1DropTarget').classList.remove('drag-over');
+        }
+        function handleM1Drop(e) {
+            e.preventDefault();
+            document.getElementById('m1DropTarget').classList.remove('drag-over');
+            const pieceType = e.dataTransfer.getData('text/plain');
+            if (pieceType === 'radius' || pieceType === 'remainder') {
+                placeM1Arc(pieceType);
+            }
+        }
+
+        /* =========================================================
+           CALCULATORS & DIAGRAMS FOR TABS 2, 3, 4, 5, 6 (PURE π SYMBOL!)
+           ========================================================= */
+        function updateTab2Calculator() {
+            const r = globalRadius;
+            const d = 2 * r;
+            const cTerm = formatPiTerm(d);
+
+            document.getElementById('calc2Diameter').textContent = formatNum(d);
+            document.getElementById('calc2Steps').textContent = `C = 2 · π · ${formatNum(r)} = ${cTerm}`;
+            document.getElementById('svg2CircText').textContent = cTerm;
+            document.getElementById('svg2UnrolledText').textContent = cTerm;
+
+            // Subtle visual scaling of SVG circle radius between 45 and 88
+            const visualR = Math.min(88, Math.max(45, 42 + r * 3));
+            document.getElementById('svg2Circle').setAttribute('r', visualR);
+            document.getElementById('svg2DiamLine').setAttribute('x1', 140 - visualR);
+            document.getElementById('svg2DiamLine').setAttribute('x2', 140 + visualR);
+            document.getElementById('svg2RadLine').setAttribute('x2', 140 + visualR);
+        }
+
+        function updateTab3Calculator() {
+            const r = globalRadius;
+            const rSq = r * r;
+            const sTerm = formatPiTerm(rSq);
+
+            document.getElementById('calc3RSq').textContent = formatNum(rSq);
+            document.getElementById('calc3Steps').textContent = `S = π · ${formatNum(r)}² = ${sTerm}`;
+            document.getElementById('svg3AreaText').textContent = sTerm;
+            document.getElementById('svg3RectText').textContent = sTerm;
+
+            const visualR = Math.min(78, Math.max(44, 40 + r * 2.6));
+            document.getElementById('svg3Circle').setAttribute('r', visualR);
+            document.getElementById('svg3RadLine').setAttribute('x2', 140 + visualR);
+        }
+
+        function updateTab4Tip() {
+            const r = globalRadius;
+            document.getElementById('m4TipC').textContent = formatPiTerm(2 * r);
+            document.getElementById('m4TipS').textContent = formatPiTerm(r * r);
+        }
+
+        function updateTab5Calculator() {
+            const r = globalRadius;
+            const side = 2 * r;
+            const sqArea = side * side;
+            const circTerm = formatPiTerm(r * r);
+
+            document.getElementById('calc5Side').textContent = `2 · ${formatNum(r)} = ${formatNum(side)}`;
+            document.getElementById('calc5SqArea').textContent = `${formatNum(side)}² = ${formatNum(sqArea)}`;
+            document.getElementById('calc5CircArea').textContent = circTerm;
+            document.getElementById('calc5Result').textContent = `${formatNum(sqArea)} - ${circTerm}`;
+            document.getElementById('svg5SideText').textContent = formatNum(side);
+        }
+
+        function updateTab6Calculator() {
+            const r = globalRadius;
+            const diag = 2 * r;
+            const rSq = r * r;
+            const sqArea = 2 * rSq;
+            const circTerm = formatPiTerm(rSq);
+
+            document.getElementById('calc6Diag').textContent = `2 · ${formatNum(r)} = ${formatNum(diag)}`;
+            document.getElementById('calc6SqArea').textContent = `2 · ${formatNum(rSq)} = ${formatNum(sqArea)}`;
+            document.getElementById('calc6CircArea').textContent = circTerm;
+            document.getElementById('calc6Result').textContent = `${circTerm} - ${formatNum(sqArea)}`;
+        }
+
+        /* =========================================================
+           REUSABLE QUIZ ENGINE (DRAG-AND-DROP + MULTIPLE CHOICE)
+           FOR TABS 2 (10 Qs), 3 (10 Qs), 5 (5 Qs), 6 (5 Qs)
+           ========================================================= */
+        const quizzesData = {
+            q2: [
+                { id: 'q2_1', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 4</span> ס"מ. מהו היקף המעגל?', answer: '8π', options: ['4π', '8π', '16π', '12π'], hint: 'נכפיל פעמיים את הרדיוס בפאי: <span class="math-ltr">2 · 4 · π = 8π</span>.' },
+                { id: 'q2_2', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 7</span> ס"מ. מהו היקף המעגל?', answer: '14π', options: ['14π', '49π', '7π', '21π'], hint: 'לפי נוסחת ההיקף: <span class="math-ltr">2 · 7 · π = 14π</span>.' },
+                { id: 'q2_3', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 10</span> ס"מ. מהו היקף המעגל?', answer: '10π', options: ['20π', '25π', '10π', '5π'], hint: 'זהירות! נתון הקוטר (ולא הרדיוס), לכן <span class="math-ltr">C = π · d = 10π</span>.' },
+                { id: 'q2_4', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 9</span> מ׳. מהו היקף המעגל?', answer: '18π', options: ['81π', '9π', '36π', '18π'], hint: '<span class="math-ltr">C = 2 · 9 · π = 18π</span>.' },
+                { id: 'q2_5', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 24</span> ס"מ. מהו היקף המעגל?', answer: '24π', options: ['12π', '24π', '48π', '144π'], hint: 'היקף מעגל שווה לקוטר כפול פאי: <span class="math-ltr">24π</span>.' },
+                { id: 'q2_6', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 3.5</span> ס"מ. מהו היקף המעגל?', answer: '7π', options: ['3.5π', '14π', '7π', '12.25π'], hint: 'פעמיים <span class="math-ltr">3.5</span> הם <span class="math-ltr">7</span>, ולכן ההיקף הוא <span class="math-ltr">7π</span>.' },
+                { id: 'q2_7', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 15</span> ס"מ. מהו היקף המעגל?', answer: '30π', options: ['30π', '15π', '225π', '60π'], hint: '<span class="math-ltr">2 · 15 · π = 30π</span>.' },
+                { id: 'q2_8', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 11</span> ס"מ. מהו היקף המעגל?', answer: '11π', options: ['22π', '5.5π', '121π', '11π'], hint: 'נתון הקוטר <span class="math-ltr">11</span>, ולכן ההיקף הוא <span class="math-ltr">11π</span>.' },
+                { id: 'q2_9', prompt: 'לגלגל אופניים יש רדיוס של <span class="math-ltr">13</span> ס"מ. מה המרחק שיעבור בסיבוב שלם אחד?', answer: '26π', options: ['13π', '26π', '169π', '52π'], hint: 'סיבוב שלם אחד שווה להיקף הגלגל: <span class="math-ltr">2 · 13 · π = 26π</span>.' },
+                { id: 'q2_10', prompt: 'אורך מחוג הדקות בשעון קיר הוא <span class="math-ltr">12</span> ס"מ. מה אורך המסלול שעובר קצה המחוג בשעה שלמה?', answer: '24π', options: ['144π', '12π', '24π', '48π'], hint: 'אורך המחוג הוא הרדיוס (<span class="math-ltr">r = 12</span>), ובשעה הוא משלים היקף שלם: <span class="math-ltr">24π</span>.' }
+            ],
+            q3: [
+                { id: 'q3_1', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 3</span> ס"מ. מהו שטח המעגל?', answer: '9π', options: ['6π', '9π', '3π', '12π'], hint: 'שטח מעגל הוא רדיוס בריבוע כפול פאי: <span class="math-ltr">3² · π = 9π</span>.' },
+                { id: 'q3_2', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 5</span> ס"מ. מהו שטח המעגל?', answer: '25π', options: ['10π', '20π', '25π', '50π'], hint: '<span class="math-ltr">5² · π = 25π</span>.' },
+                { id: 'q3_3', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 8</span> ס"מ. מהו שטח המעגל?', answer: '64π', options: ['16π', '64π', '32π', '80π'], hint: '<span class="math-ltr">8 · 8 · π = 64π</span>.' },
+                { id: 'q3_4', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 14</span> ס"מ. מהו שטח המעגל?', answer: '49π', options: ['196π', '14π', '28π', '49π'], hint: 'הקוטר הוא <span class="math-ltr">14</span> ולכן הרדיוס הוא חצי ממנו (<span class="math-ltr">r = 7</span>). השטח: <span class="math-ltr">7² · π = 49π</span>!' },
+                { id: 'q3_5', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 10</span> מ׳. מהו שטח המעגל?', answer: '100π', options: ['100π', '20π', '40π', '1000π'], hint: '<span class="math-ltr">10² · π = 100π</span>.' },
+                { id: 'q3_6', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 8</span> ס"מ. מהו שטח המעגל?', answer: '16π', options: ['64π', '8π', '16π', '32π'], hint: 'חצי מהקוטר הוא הרדיוס <span class="math-ltr">r = 4</span>, ולכן השטח הוא <span class="math-ltr">4² · π = 16π</span>.' },
+                { id: 'q3_7', prompt: 'רדיוס המעגל הוא <span class="math-ltr">r = 11</span> ס"מ. מהו שטח המעגל?', answer: '121π', options: ['22π', '110π', '121π', '44π'], hint: '<span class="math-ltr">11² · π = 121π</span>.' },
+                { id: 'q3_8', prompt: 'קוטר המעגל הוא <span class="math-ltr">d = 18</span> ס"מ. מהו שטח המעגל?', answer: '81π', options: ['81π', '324π', '18π', '36π'], hint: 'הרדיוס הוא <span class="math-ltr">r = 9</span>, ולכן השטח הוא <span class="math-ltr">9² · π = 81π</span>.' },
+                { id: 'q3_9', prompt: 'מגש פיצה עגול הוא בעל רדיוס של <span class="math-ltr">12</span> ס"מ. מה שטח המגש?', answer: '144π', options: ['24π', '144π', '48π', '120π'], hint: '<span class="math-ltr">12² · π = 144π</span> סמ"ר.' },
+                { id: 'q3_10', prompt: 'ממטרה משקה דשא בצורת עיגול שקוטרו <span class="math-ltr">6</span> מטרים. מה שטח הדשא הרטוב?', answer: '9π', options: ['36π', '6π', '12π', '9π'], hint: 'הקוטר הוא <span class="math-ltr">6</span> ולכן הרדיוס הוא <span class="math-ltr">3</span>. השטח: <span class="math-ltr">3² · π = 9π</span> מ"ר.' }
+            ],
+            q5: [
+                { id: 'q5_1', prompt: 'מעגל שרדיוסו <span class="math-ltr">r = 3</span> חסום בריבוע. מהו השטח הכלוא בריבוע ומחוץ למעגל?', answer: '36 - 9π', options: ['36 - 9π', '9 - 9π', '36 - 6π', '18 - 9π'], hint: 'צלע הריבוע היא <span class="math-ltr">6</span> (שטח <span class="math-ltr">36</span>), ושטח המעגל <span class="math-ltr">9π</span>. ההפרש: <span class="math-ltr">36 - 9π</span>.' },
+                { id: 'q5_2', prompt: 'מעגל שרדיוסו <span class="math-ltr">r = 5</span> חסום בריבוע. מהו השטח הכלוא בריבוע ואינו במעגל?', answer: '100 - 25π', options: ['25 - 25π', '100 - 10π', '100 - 25π', '50 - 25π'], hint: 'צלע הריבוע <span class="math-ltr">10</span> ולכן שטחו <span class="math-ltr">100</span>. נחסר את שטח המעגל <span class="math-ltr">25π</span>.' },
+                { id: 'q5_3', prompt: 'מעגל חסום בתוך ריבוע שאורך צלעו <span class="math-ltr">8</span> ס"מ. מהו השטח שבפינות הריבוע מחוץ למעגל?', answer: '64 - 16π', options: ['64 - 64π', '64 - 16π', '32 - 16π', '64 - 8π'], hint: 'שטח הריבוע <span class="math-ltr">8² = 64</span>. רדיוס המעגל הוא חצי הצלע (<span class="math-ltr">r = 4</span>) ושטחו <span class="math-ltr">16π</span>.' },
+                { id: 'q5_4', prompt: 'מעגל חסום בתוך ריבוע שאורך צלעו <span class="math-ltr">20</span> ס"מ. מהו השטח הכלוא בריבוע ומחוץ למעגל?', answer: '400 - 100π', options: ['400 - 400π', '200 - 100π', '400 - 20π', '400 - 100π'], hint: 'שטח הריבוע <span class="math-ltr">20² = 400</span>, הרדיוס הוא <span class="math-ltr">10</span> ושטח המעגל <span class="math-ltr">100π</span>.' },
+                { id: 'q5_5', prompt: 'מעגל שרדיוסו <span class="math-ltr">r = 7</span> חסום בריבוע. מהו השטח הכלוא בריבוע ואינו במעגל?', answer: '196 - 49π', options: ['196 - 49π', '49 - 49π', '196 - 14π', '98 - 49π'], hint: 'צלע הריבוע היא <span class="math-ltr">14</span> (<span class="math-ltr">14² = 196</span>), ושטח המעגל הוא <span class="math-ltr">49π</span>.' }
+            ],
+            q6: [
+                { id: 'q6_1', prompt: 'ריבוע חסום במעגל שרדיוסו <span class="math-ltr">r = 4</span>. מהו השטח הכלוא במעגל ואינו בריבוע?', answer: '16π - 32', options: ['16π - 16', '16π - 32', '16π - 64', '8π - 32'], hint: 'שטח המעגל <span class="math-ltr">16π</span>, ושטח הריבוע החסום הוא <span class="math-ltr">2r² = 2 · 16 = 32</span>.' },
+                { id: 'q6_2', prompt: 'ריבוע חסום במעגל שרדיוסו <span class="math-ltr">r = 5</span>. מהו השטח הכלוא במעגל ומחוץ לריבוע?', answer: '25π - 50', options: ['25π - 25', '25π - 100', '25π - 50', '10π - 50'], hint: 'שטח המעגל <span class="math-ltr">25π</span> פחות שטח הריבוע (<span class="math-ltr">2 · 5² = 50</span>).' },
+                { id: 'q6_3', prompt: 'ריבוע חסום במעגל שקוטרו <span class="math-ltr">6</span> ס"מ. מהו השטח הכלוא במעגל ואינו בריבוע?', answer: '9π - 18', options: ['36π - 18', '9π - 36', '9π - 9', '9π - 18'], hint: 'הקוטר הוא <span class="math-ltr">6</span> ולכן <span class="math-ltr">r = 3</span>. שטח המעגל <span class="math-ltr">9π</span> ושטח הריבוע <span class="math-ltr">2 · 3² = 18</span>.' },
+                { id: 'q6_4', prompt: 'ריבוע שאורך אלכסונו <span class="math-ltr">16</span> ס"מ חסום במעגל. מהו השטח הכלוא במעגל ומחוץ לריבוע?', answer: '64π - 128', options: ['64π - 128', '64π - 256', '256π - 128', '16π - 128'], hint: 'אלכסון הריבוע הוא קוטר המעגל, לכן <span class="math-ltr">r = 8</span>. שטח מעגל <span class="math-ltr">64π</span> ושטח ריבוע <span class="math-ltr">2 · 64 = 128</span>.' },
+                { id: 'q6_5', prompt: 'ריבוע חסום במעגל שרדיוסו <span class="math-ltr">r = 10</span>. מהו השטח הכלוא במעגל ואינו בריבוע?', answer: '100π - 200', options: ['100π - 100', '100π - 400', '100π - 200', '20π - 200'], hint: 'שטח המעגל <span class="math-ltr">100π</span> ושטח הריבוע החסום <span class="math-ltr">2 · 10² = 200</span>.' }
+            ]
+        };
+
+        const quizUserAnswers = { q2: {}, q3: {}, q5: {}, q6: {} };
+
+        function renderQuiz(quizKey, containerId) {
+            const container = document.getElementById(containerId);
+            const questions = quizzesData[quizKey];
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const chosen = quizUserAnswers[quizKey][q.id];
+                const isCorrect = chosen === q.answer;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border-2 transition flex flex-col justify-between gap-4 ${
+                    isCorrect
+                        ? 'bg-emerald-50/60 border-emerald-300'
+                        : chosen
+                            ? 'bg-rose-50/50 border-rose-300'
+                            : 'bg-slate-50/70 border-slate-200 hover:border-purple-200'
+                }`;
+
+                // Header + Prompt
+                const topHtml = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">תרגיל ${idx + 1}</span>
+                            ${isCorrect ? '<span class="text-emerald-600 text-sm font-bold">✔ תשובה מדויקת!</span>' : ''}
+                        </div>
+                        <p class="font-semibold text-indigo-950 leading-relaxed">${q.prompt}</p>
+                    </div>
+                `;
+
+                // Dropzone + Draggable/Clickable Multiple-Choice Options
+                const optionsHtml = q.options.map(opt => {
+                    const isThisSelected = chosen === opt;
+                    let btnStyle = 'bg-white border-purple-200 text-indigo-900 hover:border-fuchsia-400 hover:bg-fuchsia-50';
+                    if (isThisSelected && isCorrect) {
+                        btnStyle = 'bg-emerald-600 border-emerald-600 text-white shadow-md';
+                    } else if (isThisSelected && !isCorrect) {
+                        btnStyle = 'bg-rose-500 border-rose-500 text-white';
+                    }
+
+                    return `
+                        <button
+                            type="button"
+                            draggable="true"
+                            ondragstart="handleQuizOptionDrag(event, '${quizKey}', '${q.id}', '${opt}')"
+                            onclick="submitQuizAnswer('${quizKey}', '${containerId}', '${q.id}', '${opt}')"
+                            class="draggable-chip px-3.5 py-2 rounded-xl border-2 font-bold text-sm ${btnStyle}"
+                        >
+                            <span class="math-ltr">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const dropZoneHtml = `
+                    <div class="space-y-3">
+                        <div
+                            ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                            ondragleave="this.classList.remove('drag-over')"
+                            ondrop="handleQuizDrop(event, '${quizKey}', '${containerId}', '${q.id}')"
+                            class="drop-zone h-11 rounded-xl border-2 border-dashed flex items-center justify-center text-sm font-bold ${
+                                isCorrect
+                                    ? 'bg-emerald-100/80 border-emerald-400 text-emerald-900'
+                                    : chosen
+                                        ? 'bg-rose-100/80 border-rose-400 text-rose-900'
+                                        : 'bg-white border-purple-300 text-slate-400'
+                            }"
+                        >
+                            ${chosen ? `<span class="math-ltr text-base">${chosen}</span>` : 'גררי תשובה לכאן או לחצי על אפשרות למטה'}
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${optionsHtml}
+                        </div>
+                        ${chosen && !isCorrect ? `<div class="text-xs text-rose-700 font-medium bg-white/80 p-2.5 rounded-xl border border-rose-200">💡 רמז: ${q.hint}</div>` : ''}
+                        ${isCorrect ? `<div class="text-xs text-emerald-800 font-medium">${q.hint}</div>` : ''}
+                    </div>
+                `;
+
+                card.innerHTML = topHtml + dropZoneHtml;
+                container.appendChild(card);
+            });
+        }
+
+        function handleQuizOptionDrag(e, quizKey, qId, optValue) {
+            e.dataTransfer.setData('application/json', JSON.stringify({ quizKey, qId, optValue }));
+        }
+
+        function handleQuizDrop(e, targetQuizKey, containerId, targetQId) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            try {
+                const payload = JSON.parse(e.dataTransfer.getData('application/json'));
+                if (payload && payload.quizKey === targetQuizKey && payload.qId === targetQId) {
+                    submitQuizAnswer(targetQuizKey, containerId, targetQId, payload.optValue);
+                } else if (payload && payload.optValue) {
+                    // Even if dragged from neighbor card, test if valid option for this question
+                    const qObj = quizzesData[targetQuizKey].find(item => item.id === targetQId);
+                    if (qObj && qObj.options.includes(payload.optValue)) {
+                        submitQuizAnswer(targetQuizKey, containerId, targetQId, payload.optValue);
+                    }
+                }
+            } catch (err) {
+                // Ignore invalid external drag payload
+            }
+        }
+
+        function submitQuizAnswer(quizKey, containerId, qId, selectedValue) {
+            quizUserAnswers[quizKey][qId] = selectedValue;
+            const qObj = quizzesData[quizKey].find(item => item.id === qId);
+            if (qObj && selectedValue === qObj.answer) {
+                solvedMap.add(qId);
+            } else {
+                solvedMap.delete(qId);
+            }
+            updateGlobalScoreUI();
+            renderQuiz(quizKey, containerId);
+        }
+
+        function resetQuiz(quizKey) {
+            quizzesData[quizKey].forEach(q => solvedMap.delete(q.id));
+            quizUserAnswers[quizKey] = {};
+            updateGlobalScoreUI();
+            const mapContainer = {
+                q2: 'quiz2Container',
+                q3: 'quiz3Container',
+                q5: 'quiz5Container',
+                q6: 'quiz6Container'
+            };
+            renderQuiz(quizKey, mapContainer[quizKey]);
+        }
+
+        /* =========================================================
+           MISSION 4: 5 RADII & 5 DIAMETERS MATCHING (CIRCUMFERENCE & AREA)
+           ========================================================= */
+        const m4Items = [
+            // 5 Radii
+            { id: 'm4_1', kind: 'רדיוס', symbol: 'r = 2', c: '4π', s: '4π' },
+            { id: 'm4_2', kind: 'רדיוס', symbol: 'r = 3', c: '6π', s: '9π' },
+            { id: 'm4_3', kind: 'רדיוס', symbol: 'r = 5', c: '10π', s: '25π' },
+            { id: 'm4_4', kind: 'רדיוס', symbol: 'r = 7', c: '14π', s: '49π' },
+            { id: 'm4_5', kind: 'רדיוס', symbol: 'r = 10', c: '20π', s: '100π' },
+            // 5 Diameters
+            { id: 'm4_6', kind: 'קוטר', symbol: 'd = 2', c: '2π', s: 'π' },
+            { id: 'm4_7', kind: 'קוטר', symbol: 'd = 8', c: '8π', s: '16π' },
+            { id: 'm4_8', kind: 'קוטר', symbol: 'd = 12', c: '12π', s: '36π' },
+            { id: 'm4_9', kind: 'קוטר', symbol: 'd = 16', c: '16π', s: '64π' },
+            { id: 'm4_10', kind: 'קוטר', symbol: 'd = 18', c: '18π', s: '81π' }
+        ];
+
+        // Shuffled order of answer chips
+        const m4CircOrder = ['12π', '4π', '18π', '6π', '2π', '20π', '8π', '14π', '16π', '10π'];
+        const m4AreaOrder = ['36π', '9π', '81π', '4π', '100π', 'π', '49π', '16π', '25π', '64π'];
+
+        // State storing user placements: { m4_1: { c: '4π', s: null }, ... }
+        let m4State = {};
+        let m4ModalTarget = null; // { rowId, field: 'c' | 's' }
+
+        function initM4State() {
+            m4State = {};
+            m4Items.forEach(item => {
+                m4State[item.id] = { c: null, s: null };
+            });
+        }
+
+        function getUsedM4Values(field) {
+            const used = [];
+            m4Items.forEach(item => {
+                const val = m4State[item.id][field];
+                const expected = item[field];
+                // Lock chip out of pool only if placed correctly!
+                if (val && val === expected) {
+                    used.push(val);
+                }
+            });
+            return used;
+        }
+
+        function renderMission4() {
+            const usedC = getUsedM4Values('c');
+            const usedS = getUsedM4Values('s');
+
+            // Render Circumference Pool
+            const circPoolEl = document.getElementById('m4CircPool');
+            circPoolEl.innerHTML = '';
+            m4CircOrder.forEach(val => {
+                if (!usedC.includes(val)) {
+                    const chip = document.createElement('div');
+                    chip.draggable = true;
+                    chip.ondragstart = (e) => {
+                        e.dataTransfer.setData('application/json', JSON.stringify({ field: 'c', val }));
+                    };
+                    chip.className = 'draggable-chip px-3 py-1.5 rounded-xl bg-white border-2 border-violet-300 text-violet-900 font-bold text-sm shadow-xs hover:bg-violet-50';
+                    chip.innerHTML = `<span class="math-ltr">${val}</span>`;
+                    circPoolEl.appendChild(chip);
+                }
+            });
+            if (circPoolEl.children.length === 0) {
+                circPoolEl.innerHTML = '<span class="text-xs font-bold text-emerald-600">כל ההיקפים שובצו נכון! 🎉</span>';
+            }
+
+            // Render Area Pool
+            const areaPoolEl = document.getElementById('m4AreaPool');
+            areaPoolEl.innerHTML = '';
+            m4AreaOrder.forEach(val => {
+                if (!usedS.includes(val)) {
+                    const chip = document.createElement('div');
+                    chip.draggable = true;
+                    chip.ondragstart = (e) => {
+                        e.dataTransfer.setData('application/json', JSON.stringify({ field: 's', val }));
+                    };
+                    chip.className = 'draggable-chip px-3 py-1.5 rounded-xl bg-white border-2 border-emerald-300 text-emerald-900 font-bold text-sm shadow-xs hover:bg-emerald-50';
+                    chip.innerHTML = `<span class="math-ltr">${val}</span>`;
+                    areaPoolEl.appendChild(chip);
+                }
+            });
+            if (areaPoolEl.children.length === 0) {
+                areaPoolEl.innerHTML = '<span class="text-xs font-bold text-emerald-600">כל השטחים שובצו נכון! 🎉</span>';
+            }
+
+            // Render 10 Cards
+            const rowsEl = document.getElementById('m4RowsContainer');
+            rowsEl.innerHTML = '';
+
+            m4Items.forEach((item) => {
+                const st = m4State[item.id];
+                const cOk = st.c === item.c;
+                const sOk = st.s === item.s;
+                const bothOk = cOk && sOk;
+
+                if (bothOk) {
+                    solvedMap.add(item.id);
+                } else {
+                    solvedMap.delete(item.id);
+                }
+
+                const badgeColor = item.kind === 'רדיוס'
+                    ? 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200'
+                    : 'bg-cyan-100 text-cyan-800 border-cyan-200';
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-2 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    bothOk ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${badgeColor}">${item.kind}</span>
+                        <span class="math-ltr text-lg text-indigo-950">${item.symbol}</span>
+                        ${bothOk ? '<span class="text-emerald-600 font-bold text-sm">✔</span>' : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 sm:w-72">
+                        <!-- Circumference Slot -->
+                        <button
+                            type="button"
+                            onclick="openM4Modal('${item.id}', 'c')"
+                            ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                            ondragleave="this.classList.remove('drag-over')"
+                            ondrop="handleM4Drop(event, '${item.id}', 'c')"
+                            class="drop-zone px-3 py-2 rounded-xl border-2 border-dashed text-xs font-bold flex flex-col items-center justify-center min-h-[52px] ${
+                                cOk
+                                    ? 'bg-violet-100 border-violet-500 text-violet-950'
+                                    : st.c
+                                        ? 'bg-rose-50 border-rose-400 text-rose-800'
+                                        : 'bg-slate-50 border-violet-300 text-violet-700 hover:bg-violet-50'
+                            }"
+                        >
+                            <span class="text-[10px] opacity-75">היקף (C)</span>
+                            <span class="math-ltr text-sm">${st.c ? st.c : '+ בחרי / גררי'}</span>
+                        </button>
+
+                        <!-- Area Slot -->
+                        <button
+                            type="button"
+                            onclick="openM4Modal('${item.id}', 's')"
+                            ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                            ondragleave="this.classList.remove('drag-over')"
+                            ondrop="handleM4Drop(event, '${item.id}', 's')"
+                            class="drop-zone px-3 py-2 rounded-xl border-2 border-dashed text-xs font-bold flex flex-col items-center justify-center min-h-[52px] ${
+                                sOk
+                                    ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
+                                    : st.s
+                                        ? 'bg-rose-50 border-rose-400 text-rose-800'
+                                        : 'bg-slate-50 border-emerald-300 text-emerald-700 hover:bg-emerald-50'
+                            }"
+                        >
+                            <span class="text-[10px] opacity-75">שטח (S)</span>
+                            <span class="math-ltr text-sm">${st.s ? st.s : '+ בחרי / גררי'}</span>
+                        </button>
+                    </div>
+                `;
+                rowsEl.appendChild(card);
+            });
+
+            updateGlobalScoreUI();
+        }
+
+        function handleM4Drop(e, rowId, targetField) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            try {
+                const data = JSON.parse(e.dataTransfer.getData('application/json'));
+                if (data && data.field === targetField) {
+                    m4State[rowId][targetField] = data.val;
+                    renderMission4();
+                }
+            } catch (err) {
+                // Ignore external text drag
+            }
+        }
+
+        function openM4Modal(rowId, field) {
+            const item = m4Items.find(x => x.id === rowId);
+            if (!item) return;
+            // If already solved accurately, no need to overwrite
+            if (m4State[rowId][field] === item[field]) return;
+
+            m4ModalTarget = { rowId, field };
+            const isCirc = field === 'c';
+            document.getElementById('m4ModalTitle').textContent = isCirc ? 'בחירת היקף המעגל (C)' : 'בחירת שטח המעגל (S)';
+            document.getElementById('m4ModalSubtitle').innerHTML = `עבור מעגל שבו נתון ${item.kind}: <span class="math-ltr text-fuchsia-600">${item.symbol}</span>`;
+
+            const used = getUsedM4Values(field);
+            const pool = isCirc ? m4CircOrder : m4AreaOrder;
+            const optsContainer = document.getElementById('m4ModalOptions');
+            optsContainer.innerHTML = '';
+
+            pool.forEach(val => {
+                if (!used.includes(val)) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `px-4 py-2.5 rounded-xl border-2 font-bold text-base transition ${
+                        isCirc
+                            ? 'bg-violet-50 border-violet-300 text-violet-950 hover:bg-violet-600 hover:text-white'
+                            : 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-600 hover:text-white'
+                    }`;
+                    btn.innerHTML = `<span class="math-ltr">${val}</span>`;
+                    btn.onclick = () => {
+                        m4State[rowId][field] = val;
+                        closeM4Modal();
+                        renderMission4();
+                    };
+                    optsContainer.appendChild(btn);
+                }
+            });
+
+            document.getElementById('m4PickerModal').classList.remove('hidden');
+        }
+
+        function closeM4Modal() {
+            document.getElementById('m4PickerModal').classList.add('hidden');
+            m4ModalTarget = null;
+        }
+
+        function resetMission4() {
+            m4Items.forEach(item => solvedMap.delete(item.id));
+            initM4State();
+            renderMission4();
+        }
+
+        /* =========================================================
+           INITIALIZATION ON PAGE LOAD
+           ========================================================= */
+        window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+        let ready=false;
+        function saveProgress(){
+            if(!ready) return;
+            try{localStorage.setItem('zinuk.math',JSON.stringify({started:true,tab:activeTab,step:m1Step,radius:globalRadius,solved:[...solvedMap],answers:quizUserAnswers,m4:m4State}))}catch{}
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            initM4State();
+            let saved;
+            try { saved = JSON.parse(localStorage.getItem('zinuk.math')); } catch {}
+            if (saved?.started) {
+                m1Step = saved.step;
+                Object.assign(m4State,saved.m4);
+                Object.assign(quizUserAnswers,saved.answers);
+                saved.solved.forEach(id=>solvedMap.add(id));
+                if(m1Step===8) document.getElementById('m1ConclusionCard').classList.remove('hidden');
+                switchTab(saved.tab);
+            }
+            setGlobalRadius(saved?.radius||6);
+            renderQuiz('q2', 'quiz2Container');
+            renderQuiz('q3', 'quiz3Container');
+            renderMission4();
+            renderQuiz('q5', 'quiz5Container');
+            renderQuiz('q6', 'quiz6Container');
+            ready=true;
+            updateGlobalScoreUI();
+        });
+    </script>
+</body>
+</html>
