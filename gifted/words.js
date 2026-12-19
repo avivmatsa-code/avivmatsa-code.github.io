@@ -16,7 +16,7 @@ function round(ids,review=false){
 function fresh(){return round(questions.map(q=>q.id))}
 let state;
 try{state=JSON.parse(localStorage.getItem(key))}catch{}
-if(!state?.ids?.length||!state.orders)state=fresh();
+state=currentRound(state)||fresh();
 const player=new Audio();
 let playing=null,serial=0,utterance;
 const soundIcon=$('#read').innerHTML;
@@ -99,11 +99,11 @@ function render(){
     $('#retry').hidden=!errors.length;
     $('#retry').onclick=()=>{state=round(errors,true);render()};
     $('#summary div').innerHTML=errors.length?'<h3>ביטויים לחזרה</h3>'+errors.map(id=>{
-      const q=questions[id-1];return '<p><strong>'+q.expression+'</strong><br>'+q.correct+'</p>';
+      const q=byId.get(id);return '<p><strong>'+q.expression+'</strong><br>'+q.correct+'</p>';
     }).join(''):'כל התשובות נכונות. כל הכבוד!';
     return;
   }
-  const q=questions[ids[index]-1];
+  const q=byId.get(ids[index]);
   const picked=chosen[index],answered=picked!==undefined;
   const answers=[q.correct,...q.distractors];
   const full=[{name:q.id+'-q',text:q.ttsQuestion}];
