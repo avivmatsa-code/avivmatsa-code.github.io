@@ -451,20 +451,100 @@ const questions = [
       "בראשית הדברים, לפני כולם",
       "בקול שקט ובהיסוס רב"
     ]
+  },
+  {
+    "id": 41,
+    "language": "he",
+    "expression": "פְּלוֹנִי",
+    "literal": "אדם מסוים שאין מציינים את שמו.",
+    "explanation": "במקום להמציא שם לדמות בדוגמה, המורה השתמשה במילה פלוני. השאלה מה לעשות בארנק חשובה כאן יותר מזהות המוצא.",
+    "correct": "אדם כלשהו ששמו לא צוין",
+    "distractors": [
+      "תלמיד שאחראי על שמירת החפצים",
+      "האדם שאיבד את הארנק",
+      "מי שמכיר את בעל הארנק"
+    ],
+    "type": "sentence",
+    "sentenceHtml": "המורה הציגה דוגמה וכתבה על הלוח ש<span class='highlight-aramaic'>פְּלוֹנִי</span> מצא ארנק בחצר בית הספר.",
+    "ttsQuestion": "מה משמעות המילה פלוני במשפט הבא? המורה הציגה דוגמה וכתבה על הלוח שפלוני מצא ארנק בחצר בית הספר."
+  },
+  {
+    "id": 42,
+    "language": "he",
+    "expression": "אַלְמוֹנִי",
+    "literal": "אדם שזהותו אינה ידועה או נשמרת בסוד.",
+    "explanation": "ידוע שמישהו תרם כסף, אבל שמו לא פורסם. גם אדם מוכר יכול לבחור לתרום בעילום שם.",
+    "correct": "תורם שזהותו לא נחשפה",
+    "distractors": [
+      "תורם שפעל בשם הספרייה",
+      "תורם שתרם בפעם הראשונה",
+      "תורם שביקש לבחור את הספרים"
+    ],
+    "type": "sentence",
+    "sentenceHtml": "בזכות תורם <span class='highlight-aramaic'>אַלְמוֹנִי</span> רכשה הספרייה ספרים חדשים.",
+    "ttsQuestion": "מה משמעות המילה אלמוני במשפט הבא? בזכות תורם אלמוני רכשה הספרייה ספרים חדשים."
+  },
+  {
+    "id": 43,
+    "language": "he",
+    "expression": "לְמִשְׁעִי",
+    "literal": "בצורה חלקה ומושלמת.",
+    "explanation": "החולצה גוהצה בקפידה עד שלא נותר בה אף קמט. גם על פנים חלקות אחרי גילוח אומרים שהן מגולחות למשעי.",
+    "correct": "ביסודיות, בלי להשאיר קמטים",
+    "distractors": [
+      "במהירות, ממש לפני הטקס",
+      "באופן חלקי, רק באזור הצווארון",
+      "בחום נמוך, כדי לשמור על הבד"
+    ],
+    "type": "sentence",
+    "sentenceHtml": "לקראת הטקס לבש יואב חולצה מגוהצת <span class='highlight-aramaic'>לְמִשְׁעִי</span>.",
+    "ttsQuestion": "מה משמעות המילה למשעי במשפט הבא? לקראת הטקס לבש יואב חולצה מגוהצת למשעי."
+  },
+  {
+    "id": 44,
+    "expression": "לְכָל מָאן דְּבָעֵי",
+    "literal": "לכל מי שמבקש.",
+    "explanation": "זו פנייה בארמית שמופיעה בתחילת מכתב או אישור כשאין נמען מסוים. אפשר להציג את האישור לכל מי שזקוק למידע שבו.",
+    "correct": "לכל מי שהאישור נוגע לו",
+    "distractors": [
+      "רק למי שחתם על האישור",
+      "לכל עובדי המזכירות בלבד",
+      "למי ששלח את המכתב הקודם"
+    ],
+    "type": "sentence",
+    "sentenceHtml": "האישור שקיבלתי ממזכירות בית הספר נפתח במילים ״<span class='highlight-aramaic'>לְכָל מָאן דְּבָעֵי</span>״.",
+    "ttsQuestion": "מה משמעות הביטוי לכל מאן דבעי במשפט הבא? האישור שקיבלתי ממזכירות בית הספר נפתח במילים ״לכל מאן דבעי״."
   }
 ];
 
 // IDs are stable across quiz revisions and also identify the audio files.
 const byId = new Map(questions.map(q => [q.id, q]));
+function mix(array) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 function currentRound(saved) {
   if (!saved?.ids?.length || !saved.orders || !saved.chosen) return null;
   const keep = (_, i) => byId.has(saved.ids[i]);
   const ids = saved.ids.filter(keep);
   if (!ids.length) return null;
+  const orders = saved.orders.filter(keep);
+  // Keep existing answers and option order. Review rounds contain mistakes only.
+  if (!saved.review) {
+    const added = [...byId.keys()].filter(id => !ids.includes(id));
+    for (const id of mix(added)) {
+      ids.push(id);
+      orders.push(mix([0, 1, 2, 3]));
+    }
+  }
   return {
     ids,
     review: saved.review,
-    orders: saved.orders.filter(keep),
+    orders,
     chosen: saved.chosen.filter(keep),
     index: saved.ids.slice(0, saved.index).filter(keep).length
   };

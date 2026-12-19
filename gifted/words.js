@@ -2,14 +2,6 @@
 const $=sel=>document.querySelector(sel);
 const letters='אבגד';
 const key='zinuk.quiz';
-const mix=array=>{
-  const copy=array.slice();
-  for(let i=copy.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
-  }
-  return copy;
-};
 function round(ids,review=false){
   return {ids:mix(ids), review, chosen:[], orders:ids.map(()=>mix([0,1,2,3])), index:0};
 }
@@ -107,8 +99,9 @@ function render(){
   const picked=chosen[index],answered=picked!==undefined;
   const answers=[q.correct,...q.distractors];
   const full=[{name:q.id+'-q',text:q.ttsQuestion}];
-  $('#kind').textContent=q.sentenceHtml?'ביטוי במשפט':'פירוש ביטוי';
-  $('#instruction').textContent=q.sentenceHtml?'מה משמעות הביטוי המודגש במשפט?':'מה משמעות הביטוי הבא?';
+  $('#kind').textContent=q.language==='he'?'מילה בעברית':q.sentenceHtml?'ביטוי במשפט':'פירוש ביטוי';
+  $('#instruction').textContent=q.language==='he'?'מה משמעות המילה המודגשת במשפט?':
+    q.sentenceHtml?'מה משמעות הביטוי המודגש במשפט?':'מה משמעות הביטוי הבא?';
   $('#question').innerHTML=q.sentenceHtml||q.expression;
   $('#question').classList.toggle('standalone',!q.sentenceHtml);
   $('#read').onclick=()=>listen($('#read'),[full[0]]);
