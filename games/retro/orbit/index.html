@@ -22,7 +22,7 @@ main{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:c
 nav{display:flex;width:min(96%,470px);align-items:center;justify-content:space-between;height:42px;flex:none}
 button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:8px}
 b{color:#ffce29;font:900 19px monospace}
-section{position:relative;height:min(calc(100% - 83px),190vw);aspect-ratio:360/700;direction:ltr;filter:drop-shadow(0 6px 6px #0008)}
+section{position:relative;height:min(calc(100% - 123px),190vw);aspect-ratio:360/700;direction:ltr;filter:drop-shadow(0 6px 6px #0008)}
 canvas{width:100%;height:100%}
 section button{position:absolute;touch-action:none}
 #hit{bottom:0;left:12%;width:76%;height:10%}
@@ -35,9 +35,20 @@ section button{position:absolute;touch-action:none}
 dialog{background:#202123;color:white;border:3px solid #ffd124;border-radius:20px;width:min(90%,380px);line-height:1.6;text-align:center}
 dialog::backdrop{background:#000b}
 dialog button{background:#ffce29;color:#151515;margin:6px;border-radius:8px;padding:12px}
+
+#speeds{display:flex;gap:4px;width:min(94%,380px);height:40px;flex:none;padding-bottom:5px}
+#speeds button{background:#38383a;flex:1;border-radius:10px;padding:4px}
+#speeds [aria-pressed=true]{background:#ffd126;color:#151515}
+#speeds button:disabled{cursor:default}
+@media(max-width:350px){nav button,nav a{padding:5px}nav{font-size:13px}}
 </style>
 <main>
 <nav><a href="../">→ רטרו</a><span>זמן <b id="time">60</b></span><span>יעד <b id="score">0</b></span><button id="audio">צליל פעיל</button><button id="pause" aria-label="השהיה והוראות">Ⅱ</button></nav>
+<div id="speeds" role="group" aria-label="מהירות המתקנים">
+<button data-rate="0.7">איטי</button>
+<button data-rate="1" aria-pressed="true">רגיל</button>
+<button data-rate="1.45">מהיר</button>
+</div>
 <section>
 <canvas width="1080" height="2100" aria-label="Tricky Traps"></canvas>
 <button id="load" aria-label="כדור חדש"></button>
@@ -50,5 +61,5 @@ dialog button{background:#ffce29;color:#151515;margin:6px;border-radius:8px;padd
 <dialog><h2></h2><p></p>
 <button id="resume">חזרה למשחק</button><button id="restart">משחק חדש</button>
 </dialog>
-<script src="play.js"></script>
+<script src="play.js?v=motion3"></script>
 </html>

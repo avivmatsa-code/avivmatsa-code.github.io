@@ -37,6 +37,7 @@ function enableSound() {
 }
 function reset(){
   dialog.close();
+  motorTime = 0;
   elapsed = score = stage = until = 0;
   remaining = 5;
   held = flight = null;
@@ -44,6 +45,7 @@ function reset(){
   update();
 }
 function update(){
+  for(const button of speeds) button.disabled=!!flight || !!held;
 
   $('score').textContent = score;
   $('time').textContent = Math.max(0,Math.ceil(60-elapsed));
@@ -56,7 +58,8 @@ function update(){
   $('hint').textContent = elapsed < until ? notice :
     state === 'ready' ? 'לחצו על הכפתור האדום להוצאת כדור' :
     state === 'next' ? 'לחצו על הכפתור האדום לכדור הבא' :
-    state === 'aim' ? 'החזיקו PUSH ושחררו כשהטבעת והמד ירוקים' : '';
+    flight?.detach ? 'הכדור בתנועה • המתינו לעצירה' :
+    state === 'aim' ? 'טבעת ירוקה? לחצו על PUSH ושחררו בפס הירוק' : '';
 }
 function finish(){
   state = 'over';
@@ -73,7 +76,7 @@ function pause(){
   held = null;
   update();
   dialog.querySelector('h2').textContent = 'Tricky Traps';
-  dialog.querySelector('p').textContent = 'נסו להביא חמישה כדורים ליעד תוך דקה. החזיקו את מקש PUSH כדי לצבור עוצמה. שחררו כשהסמן בפס הירוק והטבעת סביב הכדור ירוקה. מכה חלשה תחזיר את הכדור למקום. מכה חזקה מדי או פגיעה במכשול תעלה בכדור.';
+  dialog.querySelector('p').textContent = 'נסו להביא חמישה כדורים ליעד תוך דקה. כשהטבעת ירוקה התחילו להחזיק את מקש PUSH כדי לצבור עוצמה. שחררו כשהסמן בפס הירוק והטבעת סביב הכדור ירוקה. מכה חלשה תחזיר את הכדור למקום. מכה חזקה מדי או פגיעה במכשול תעלה בכדור.';
   $('resume').hidden = false;
   dialog.showModal();
 }
@@ -101,7 +104,7 @@ $('load').onclick = () => {
   update();
 };
 function tolerance(i){ return .23-i*.009; }
-function power(){ return held ? Math.min(1,(elapsed-held.start)/.82) : 0; }
+function power(){ return held ? Math.min(1,(elapsed-held.start)/chargeTime) : 0; }
 function press(id){
   if (state!=='aim' || held || dialog.open) return;
   held = {id,start:elapsed};
@@ -114,11 +117,7 @@ function release(id,cancel=false){
   const force = power();
   held = null;
   if (!cancel) {
-    const distance = 1+(force-targets[stage])*.92;
-    const weak = force < targets[stage]-tolerance(stage);
-    const strong = force > targets[stage]+tolerance(stage);
-    const blocked = !obstacle(stage,elapsed+.18).open;
-    flight = {start:elapsed,distance,weak,strong,blocked};
+    flight = makeFlight(force);
     state = 'jump';
     beep(260,.15,480+force*650);
   }
@@ -134,7 +133,7 @@ hit.onpointerup = e => release(e.pointerId);
 hit.onlostpointercapture = hit.onpointercancel = e => release(e.pointerId,true);
 hit.oncontextmenu = e => e.preventDefault();
 window.onkeydown = e => {
-  if (e.code==='Space' && !dialog.open) {
+  if (e.code==='Space' && !dialog.open && state==='aim' && !e.target.dataset.rate) {
     e.preventDefault();
     if (!e.repeat) press('key');
   }
@@ -166,17 +165,75 @@ function land(){
   until = elapsed+(notice ? 1.25 : 0);
   update();
 }
-function obstacle(i,t){
-  const angle=t*(2.5+(i%4)*.27)+i*1.6;
-  const offset=Math.sin(angle);
-  const nearCenter=Math.abs(offset)<.77;
-  const open=[
-    Math.abs(offset)>.43, nearCenter, Math.abs(offset)<.72,
-    Math.sin(angle)<.35, Math.abs(offset)<.65,
-    Math.abs(offset)>.48, Math.abs(offset)<.71, nearCenter,
-    Math.abs(offset)<.7, Math.abs(offset)>.63
-  ][i];
-  return {angle,offset,open};
+// The clip shows one full turn of the yellow arm in about 2.95 seconds.
+const cycle = 2.95;
+const speeds = document.querySelectorAll('#speeds button');
+let speed = 1;
+let motorTime = 0;
+for(const button of speeds){
+  button.onclick = () => {
+    speed = Number(button.dataset.rate);
+    for(const option of speeds) option.setAttribute('aria-pressed',String(option===button));
+  };
+}
+function obstacle(i,time){
+  const phase=time*2*Math.PI/cycle;
+  const tilt=Math.sin(phase);
+  switch(i){
+    case 1: {
+      const angle=.65+.71*time;
+      return {angle,open:Math.abs(Math.cos(angle))<.8};
+    }
+    case 3: {
+      const angle=phase-2.1;
+      return {angle,open:Math.sin(angle)<-.48};
+    }
+    case 4: return {tilt,open:tilt>-.58};
+    case 6: return {tilt,open:Math.abs(tilt)<.84};
+    case 7: {
+      const angle=2.2-.85*time;
+      return {angle,open:Math.abs(Math.cos(angle))<.8};
+    }
+    case 8: return {tilt,open:tilt<.55};
+    case 9: {
+      const angle=1.54+.6*time;
+      return {angle,open:Math.abs(Math.sin(angle))>.66};
+    }
+    default: return {open:true};
+  }
+}
+const chargeTime=.95;
+const approach=.18;
+function safeRelease(delay){
+  return obstacle(stage,motorTime+speed*(delay+approach)).open;
+}
+function readyToPress(){
+  const delay=chargeTime*targets[stage];
+  return safeRelease(delay-.07) && safeRelease(delay+.1) && safeRelease(delay+.29);
+}
+function ringIsGreen(){
+  if(!held) return readyToPress();
+  const untilTarget=Math.max(0,(targets[stage]-power())*chargeTime);
+  return safeRelease(untilTarget);
+}
+function makeFlight(force){
+  const distance=1+(force-targets[stage])*.92;
+  const weak=force<targets[stage]-tolerance(stage);
+  const strong=force>targets[stage]+tolerance(stage);
+  const blocked=!weak && !safeRelease(0);
+  const shot={start:elapsed,distance,weak,strong,blocked,duration:.6};
+  if(weak || strong || blocked || (stage!==3 && stage!==9)) return shot;
+
+  // Attach to the actual moving tip or upper pocket until it reaches the exit.
+  const magnet=stage===3;
+  let angle=obstacle(stage,motorTime+approach*speed).angle;
+  if(!magnet && Math.sin(angle)>0) angle+=Math.PI;
+  shot.entry=Math.atan2(Math.sin(angle),Math.cos(angle));
+  shot.rate=speed*(magnet?2*Math.PI/cycle:.6);
+  shot.exit=magnet?Math.PI/2:2.78;
+  shot.detach=approach+(shot.exit-shot.entry)/shot.rate;
+  shot.duration=shot.detach+(magnet ? .22 : .54);
+  return shot;
 }
 function circle(x,y,r,color){
   c.beginPath();
@@ -332,14 +389,11 @@ function plank(x,y,w,h){
 }
 function drawTrap(i){
   const [x,y]=centers[i];
-  let {angle,offset}=obstacle(i,elapsed);
-  if(i===3 && stage===3 && flight && !flight.blocked && !flight.weak && !flight.strong){
-    angle=magnetAngle(elapsed-flight.start);
-  }
+  const {angle,tilt}=obstacle(i,motorTime);
   switch(i){
     case 0:
       plank(x-26,y-13,52,26);
-      box(x+offset*24-5,y-18,10,36,2,'#39383a');
+      box(x-5,y-18,10,36,2,'#39383a');
       break;
     case 1: case 7: case 9:
       rotor(x,y,angle,()=>{
@@ -347,16 +401,17 @@ function drawTrap(i){
         raised(()=>circle(0,0,33,gradient(-33,66,...(blue?['#69d5ff','#1799db','#0578b9']:['#fff35a','#ffcf08','#da8900']))));
         if(i===9){
           for(const dx of [-21,21]) circle(dx,0,8,'#0975af');
-          box(-33,-3,26,6,2,ink);
+  
         }else{
           line([[-29,0],[0,-4],[29,0]],5,blue?'#096eb1':'#c99509');
           line([[-29,-2],[0,-6],[29,-2]],2,blue?'#65d2ff':'#fff45c');
         }
       });
+      if(i===9) box(x-35,y+6,27,6,2,ink);
       break;
     case 2:
       box(x-47,y-10,94,20,2,'#35373b');
-      plank(x-13,y-12+offset*22,26,24);
+      plank(x-13,y-12,26,24);
       break;
     case 3:
       raised(()=>circle(x,y,22,'#e8ae00'));
@@ -366,36 +421,51 @@ function drawTrap(i){
       });
       break;
     case 4:
-      rotor(x,y,offset*.48,()=>plank(-46,-12,92,24));
+      plank(x-46,y-12,92,24);
+      box(x+30,y-11,15,22,2,'rgba(255,255,255,'+(.24-.22*tilt)+')');
       break;
     case 5:
-      const h=3+Math.abs(offset)*22;
-      plank(x-45,y-h/2,90,h);
+      plank(x-45,y-3,90,6);
       break;
     case 6:
       for(const side of [-1,1]){
-        rotor(x+side*46,y,side*offset*.75,()=>plank(side===1?-45:0,-12,45,24));
+        const left=side===-1?x-46:x+1;
+        const height=23+side*tilt*3;
+        plank(left,y-height/2,45,height);
+        box(left,y-height/2,45,height,2,'rgba(255,255,255,'+(.16-.16*side*tilt)+')');
       }
       break;
     case 8:
-      rotor(x,y,angle,()=>{
-        plank(-44,-8,84,16);
-        box(28,-8,14,16,1,'#e5ddce');
-        plank(-13,-14,26,28);
-        chrome(0,0,5);
-      });
+      box(x,y-8,17-7*tilt,16,1,'#e5ddce');
+      plank(x-44,y-8,44,16);
+      plank(x-13,y-14,26,28);
+      circle(x, y, 6, ink);
+      break;
   }
 }
-
-function magnetAngle(t){
-  return Math.PI*(Math.min(1,Math.max(0,(t-.1)/.4))-.5);
+function carriedPosition(t){
+  const {entry,rate,detach,duration}=flight;
+  const [x,y]=centers[stage];
+  const radius=stage===3?34:21;
+  const angle=entry+rate*(Math.min(detach,Math.max(approach,t))-approach);
+  const tipX=x+radius*Math.cos(angle), tipY=y+radius*Math.sin(angle);
+  if(t<approach){
+    const [sx,sy]=stops[stage];
+    return [sx+(tipX-sx)*t/approach,sy+(tipY-sy)*t/approach];
+  }
+  if(t<=detach) return [tipX,tipY];
+  const progress=(t-detach)/(duration-detach);
+  if(stage===3) return [tipX+(241-tipX)*progress,tipY+(330-tipY)*progress];
+  if(progress<.2) return [tipX,tipY+(530-tipY)*progress/.2];
+  if(progress<.8) return [tipX+(109-tipX)*(progress-.2)/.6,530];
+  return [109,530+34*(progress-.8)/.2];
 }
 function drawBall(){
   const [x,y]=stops[stage];
   if(!flight){
     c.beginPath();
     c.arc(x,y,11+Math.sin(elapsed*6),0,Math.PI*2);
-    c.strokeStyle=obstacle(stage,elapsed+.18).open?'#55ffb4':'#ff654a';
+    c.strokeStyle=ringIsGreen()?'#55ffb4':'#ff654a';
     c.lineWidth=2;
     c.stroke();
     chrome(x,y,8);
@@ -406,7 +476,9 @@ function drawBall(){
   const route=routes[stage];
   const [mx,my]=centers[stage];
   let bx=x,by=y,scale=1;
-  if(blocked || weak || strong){
+  if(flight.detach){
+    [bx,by]=carriedPosition(t);
+  }else if(blocked || weak || strong){
     const travel=weak ? distance*.65 : strong&&!blocked ? 1.5 : 1;
     const fraction=Math.min(1,t/.24)*travel;
     const end=Math.max(0,(t-.24)/.36);
@@ -420,14 +492,8 @@ function drawBall(){
     const [a,b]=route[j], [d,e]=route[j+1];
     bx=a+(d-a)*(p-j);
     by=b+(e-b)*(p-j);
-    if(stage===3){
-      const angle=magnetAngle(t);
-      const reach=Math.max(0,Math.min(1,t/.1,(.6-t)/.1));
-      bx=x+(mx+34*Math.cos(angle)-x)*reach;
-      by=my+25*Math.sin(angle);
-    }
   }
-  const lift=Math.sin(Math.min(1,t/.32)*Math.PI)*distance;
+  const lift=Math.sin(Math.min(1,t/(flight.detach?approach:.32))*Math.PI)*distance;
   circle(bx,by+4,7*scale,'#0009');
   chrome(bx,by-9*lift,(8+2*lift)*scale);
 }
@@ -454,8 +520,9 @@ function frame(now){
   if(!dialog.open){
     if(state!=='ready'){
       elapsed+=dt;
+      motorTime+=speed*dt;
       if(elapsed>=60) finish();
-      else if(flight && elapsed-flight.start>=.6) land();
+      else if(flight && elapsed-flight.start>=flight.duration) land();
       else if(elapsed-dt<until && elapsed>=until) update();
       $('time').textContent=Math.max(0,Math.ceil(60-elapsed));
     }
