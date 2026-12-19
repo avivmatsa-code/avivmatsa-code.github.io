@@ -1,5 +1,5 @@
 body{background:radial-gradient(#e0e5ef .85px,transparent 1px) center top / 21px 21px,#f8f9fd;min-height:100vh}
-main{max-width:1040px;margin:auto;padding:0 26px 28px}
+main{max-width:1200px;margin:auto;padding:0 26px 28px}
 .intro{text-align:center;position:relative;margin:clamp(46px,7vh,86px) auto 40px;width:fit-content}
 h1,h2,p{margin:0}
 h1{font-size:clamp(38px,5vw,64px);font-weight:800;letter-spacing:-2px;line-height:1.15}
@@ -9,15 +9,16 @@ h1 svg{position:absolute;width:100%;height:.24em;bottom:-.12em;left:0;z-index:-1
 .flight,.rays{position:absolute}
 .flight{width:145px;left:-187px;top:13px;transform:rotate(-7deg)}
 .rays{width:45px;right:-60px;top:-20px}
-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .topic{overflow:hidden;display:flex;flex-direction:column;border-radius:26px;background:white;border:2px solid var(--ink);box-shadow:0 5px var(--ink);transition:transform .2s,box-shadow .2s}
 .art{position:relative;overflow:hidden;background:#b8ccff;border-bottom:2px solid var(--ink);aspect-ratio:2.12}
 .words .art{background:#ffe1a0}
+.powers .art{background:#b4f0dc}
 .art img{width:100%;height:100%;display:block}
 .art span{position:absolute;right:18px;top:17px;background:#fff;border:1.6px solid;border-radius:20px;font-size:14px;font-weight:600;padding:5px 13px}
-.copy{padding:23px 28px 22px;flex:1;display:flex;flex-direction:column}
+.copy{padding:21px 22px 22px;flex:1;display:flex;flex-direction:column}
 h2{font-size:33px;letter-spacing:-1px;font-weight:750}
-.copy p{margin:8px 0 20px;font-size:18px;color:#465677;line-height:1.55}
+.copy p{margin:8px 0 20px;font-size:17px;color:#465677;line-height:1.55}
 .copy .row{border-top:1px solid var(--line);padding-top:18px;margin-top:auto}
 .count,.note{display:flex;align-items:center;gap:8px;color:#465677}
 .count{font-size:16px;font-weight:500}
@@ -35,3 +36,15 @@ dialog a{font-weight:600;color:var(--blue)}
 @media(max-width:940px){.flight{width:105px;left:-126px}.copy{padding:19px}.copy p{font-size:16px}.art span{font-size:12px;right:10px;top:10px}.primary{padding:10px 12px;font-size:15px}section{gap:20px}}
 @media(max-width:720px){.flight,.rays{display:none}section{grid-template-columns:1fr;gap:26px}main{max-width:505px;padding:0 17px 25px}.intro{margin:32px auto 26px}.intro p{font-size:16px;margin-top:12px}h1{font-size:clamp(29px,9.4vw,42px);letter-spacing:-1px}.art{aspect-ratio:2.25}.topic{border-radius:21px;box-shadow:0 4px var(--ink)}h2{font-size:27px}.copy{padding:16px 19px}.copy p{margin:5px 0 12px}.copy .row{padding-top:12px}.note{font-size:13px;margin-top:27px}.count{font-size:14px}}
 .audience{display:none}@media(max-width:720px){.audience{display:block;margin-bottom:9px;color:var(--blue);font-size:14px;font-weight:550}.intro{margin:24px auto}.art{aspect-ratio:2.13}}
+@media(min-width:721px){
+  .art span{font-size:12px;top:10px;right:10px;padding:4px 10px}
+  h2{font-size:30px}
+  .primary{padding:11px 14px;gap:9px}
+}
+@media(min-width:721px) and (max-width:1010px){
+  main{padding-inline:15px}section{gap:14px}.copy{padding:15px 13px}
+  .art span{font-size:11px;top:6px;right:6px;padding:3px 6px}
+  .copy p{font-size:16px}h2{font-size:24px}
+  .copy .row{gap:6px;flex-wrap:wrap}.count,.primary{font-size:14px;gap:5px}
+  .primary{padding:9px}.primary svg,.count svg{width:16px}
+}

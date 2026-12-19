@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 236" stroke="#17264a" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+  <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v25" stroke="#8ddacb" stroke-width="3"/></pattern>
+  <path id="spark" d="M0-14Q2-2 12 0 2 2 0 14-2 2-12 0-2-2 0-14Z" fill="white" stroke-width="3"/>
+</defs>
+<path d="M0 0H500V236H0z" stroke="none" fill="url(#grid)"/>
+<ellipse cx="247" cy="207" rx="142" ry="12" fill="#70c8b3" stroke="none"/>
+<g transform="translate(155 15) rotate(-10 72 94)">
+  <rect x="0" y="5" width="144" height="182" rx="21" fill="#16284c"/>
+  <rect width="144" height="181" rx="21" fill="#7f9eff"/>
+  <rect x="14" y="15" width="116" height="55" rx="10" fill="#f7feff"/>
+  <path d="m39 38 11 0 8 19 10-29 37 0M89 38l-11 13 20 0m-6-10v18" stroke-width="5.5"/>
+  <g fill="#fff">
+    <rect x="15" y="83" width="31" height="22" rx="7"/>
+    <rect x="56" y="83" width="31" height="22" rx="7"/>
+    <rect x="98" y="83" width="31" height="22" rx="7" fill="#ff907b"/>
+    <rect x="15" y="114" width="31" height="22" rx="7"/>
+    <rect x="56" y="114" width="31" height="22" rx="7"/>
+    <rect x="15" y="145" width="31" height="22" rx="7"/>
+    <rect x="56" y="145" width="31" height="22" rx="7"/>
+    <rect x="98" y="114" width="31" height="53" rx="9" fill="#ffd04e"/>
+  </g>
+  <path d="M107 136h13m-13 8h13m-12-50h11"/>
+</g>
+<g transform="rotate(12 332 143)">
+  <path d="m283 103 52-27 53 27-52 30Z" fill="#fff1b2"/>
+  <path d="m283 103 53 30v62l-53-31Z" fill="#ffcf4f"/>
+  <path d="m388 103-52 30v62l52-31Z" fill="#ff9b6e"/>
+  <path d="m295 134 19 30m-20-11 20-8m3-10q6-6 9 2 1 4-8 9l9 5" stroke-width="4.8"/>
+  <path d="m350 147 9 5 14-27" stroke-width="5"/>
+</g>
+<use href="#spark" x="96" y="72"/><use href="#spark" x="416" y="168"/><use href="#spark" transform="translate(317 42) scale(.78)"/>
+<path d="m137 41-14-13m23 5-4-17M402 108l17-11m-11 22 17-3M119 171l-15 9m19 1-8 12"/>
+<path d="M66 132h25m-12-13v26m353 39 12 11m0-11-12 11" stroke-width="5"/>
+<circle cx="105" cy="110" r="4" fill="#ffe299" stroke-width="2.6"/>
+</svg>

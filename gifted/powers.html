@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>חזקות ושורשים | זינוק</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="powers.css">
+  <script defer src="powers.js"></script>
+</head>
+<body>
+<div class="topbar"><div>
+  <div class="identity"><a class="wordmark" href="./"><img src="logo.svg" alt="">זינוק</a><span class="tagline">הכנה למבחן מחוננים בחטיבת הביניים</span></div>
+  <a class="navaction" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>לכל הנושאים</a>
+</div></div>
+<main>
+  <div class="row title">
+    <h1>חזקות ושורשים</h1>
+    <button class="navaction" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></svg>סבב חדש</button>
+  </div>
+  <div class="controls">
+    <div class="levels" role="group" aria-label="רמת התרגול">
+      <button data-mode="basic" aria-pressed="true">בסיסית <small>בחירה מרובה</small></button>
+      <button data-mode="advanced" aria-pressed="false">מתקדמת <small>הקלדה</small></button>
+    </div>
+    <select id="topic" aria-label="סוג התרגילים">
+      <option value="all">כל התרגילים</option>
+      <option value="squares">ריבועים</option>
+      <option value="cubes">חזקה שלישית</option>
+      <option value="fourths">חזקה רביעית</option>
+      <option value="higher">חזקות 5 עד 10</option>
+      <option value="roots">שורשים ריבועיים</option>
+    </select>
+  </div>
+  <p id="notice" hidden role="status">השמירה בדפדפן אינה זמינה. אפשר להמשיך לתרגל בעמוד הזה.</p>
+  <div class="row tracking"><strong id="position"></strong><span id="score"></span></div>
+  <progress value="0" aria-label="שאלות שנענו"></progress>
+  <section id="exercise">
+    <div class="prompt">
+      <span id="category"></span>
+      <h2 id="question" dir="ltr" tabindex="-1"></h2>
+    </div>
+    <div class="body">
+      <div id="options"></div>
+      <form id="entry" hidden autocomplete="off">
+        <div class="inputrow">
+          <div class="field">
+            <input id="answer" type="text" dir="ltr" inputmode="numeric" maxlength="14" placeholder="תשובה" aria-label="התשובה שלך" aria-describedby="error" spellcheck="false" required>
+            <button id="sign" type="button" dir="ltr" aria-label="הוספה או הסרה של סימן מינוס" title="שינוי סימן">±</button>
+          </div>
+          <button class="primary" type="submit">בדיקה</button>
+        </div>
+        <div id="error" role="alert"></div>
+        <button id="noRoot" type="button" class="navaction">אין שורש ממשי</button>
+      </form>
+      <div id="feedback" hidden>
+        <div aria-live="polite"><h3 id="result"></h3><p id="solution"></p></div>
+        <button id="next" class="primary"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="summary" hidden>
+    <div class="prompt">
+      <h2 id="summaryTitle" tabindex="-1"></h2>
+      <p id="summaryText"></p>
+    </div>
+    <div class="body">
+      <div class="actions">
+        <button class="primary" id="retry">תרגול טעויות</button>
+        <button class="navaction" id="again">סבב חדש</button>
+      </div>
+      <div id="mistakes"></div>
+    </div>
+  </section>
+  <details id="tips">
+    <summary>איך קובעים את הסימן?</summary>
+    <p>כשבסיס שלילי מופיע בסוגריים, חזקה זוגית נותנת תוצאה חיובית וחזקה אי־זוגית נותנת תוצאה שלילית.</p>
+    <div class="examples" dir="ltr"><b>(−3)² = 9</b><b>(−3)³ = −27</b></div>
+    <p>סימן השורש הריבועי מציין את השורש הלא־שלילי. מינוס מחוץ לשורש מחליף את סימן התוצאה. למספר שלילי אין שורש ריבועי ממשי.</p>
+    <div class="examples" dir="ltr"><b>√25 = 5</b><b>−√25 = −5</b></div>
+  </details>
+</main>
+<dialog aria-labelledby="confirm">
+  <h2 id="confirm">להתחיל סבב חדש?</h2>
+  <p>ההתקדמות בסבב הנוכחי תימחק. השאלות יתערבבו מחדש.</p>
+  <form method="dialog" class="row"><button class="navaction">ביטול</button><button class="primary" value="restart">סבב חדש</button></form>
+</dialog>
+</body>
+</html>
