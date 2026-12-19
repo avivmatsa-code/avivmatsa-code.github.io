@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091929">
+<title>מסלול הכוכבים | משחקי רטרו</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#25435a,#060e1b);color:#fff6d8;font:bold 16px Arial;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{width:min(100%,510px);height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;padding:max(4px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:6px}
+nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+a,button{color:inherit;font:inherit;touch-action:manipulation;text-decoration:none}
+button{cursor:pointer;background:#203b50;border:1px solid #496480;border-radius:14px;min-height:42px;padding:0 14px}
+nav a{margin-left:auto;padding:10px 0}
+header{background:#081322;border-radius:14px;padding:6px 14px;box-shadow:inset 0 3px 5px #0009;font-size:14px}
+b{color:#64f7ce;font:900 22px monospace;vertical-align:middle}
+#time{color:#ffbf48}
+section{flex:1;min-height:0;position:relative}
+canvas{width:100%;height:100%;object-fit:contain;display:block}
+#hint{text-align:center;font-size:clamp(14px,4vw,17px);height:21px;color:#fff0c1}
+#meter{direction:ltr;height:17px;background:repeating-linear-gradient(90deg,#243955 0 8%,#132439 8% 10%);border:2px solid #020b16;border-radius:8px;position:relative;margin:0 5px 3px}
+#zone{position:absolute;inset-block:0;background:#14b58d;border:solid #9fffe3;border-width:0 2px}
+#needle{position:absolute;background:white;top:-4px;bottom:-4px;width:5px;border-radius:4px;box-shadow:0 0 6px black}
+footer{direction:ltr;padding-bottom:6px}
+.large{background:linear-gradient(#ffe078,#ffae28);color:#231908;box-shadow:0 6px #bc621b,0 9px 6px #0007,inset 0 2px #fff6bc;border:none;border-radius:21px;min-height:clamp(52px,9dvh,78px);font-size:22px;flex:1}
+#load{flex:.68;background:linear-gradient(#ff846b,#ee4539);box-shadow:0 6px #90252e,inset 0 2px #ffb598;color:white;font-size:18px}
+button:disabled{filter:saturate(.25) brightness(.6);cursor:default}
+.large:enabled:active,.held{transform:translateY(4px)}
+#hit{touch-action:none}
+dialog{background:#122a41;color:inherit;border:3px solid #ffbd43;border-radius:24px;width:min(90%,370px);line-height:1.5;text-align:center}
+dialog::backdrop{background:#030b19cc}
+dialog button{margin:6px}
+@media(max-height:510px) and (orientation:landscape){
+main{display:grid;width:100%;grid-template-columns:43% 1fr;grid-template-rows:auto auto 1fr auto auto}
+section{grid-area:1/2/6/3}#hint{align-self:center;height:auto}nav button{padding:0 9px}}
+</style>
+<main>
+<nav><a href="../">→ משחקי רטרו</a><button id="audio">צליל פעיל</button><button id="pause" aria-label="השהיה והוראות">Ⅱ</button></nav>
+<header><span>כדורים <b id="balls">5</b></span><span>זמן <b id="time">60</b></span><span>בגמר <b id="score">0</b></span></header>
+<section><canvas width="720" height="880" aria-label="מסלול הכוכבים, מלמטה למעלה"></canvas></section>
+<div id="hint" role="status"></div>
+<div id="meter"><div id="zone"></div><div id="needle"></div></div>
+<footer><button class="large" id="load">כדור חדש</button><button class="large" id="hit">מכה</button></footer>
+</main>
+<dialog>
+<h2></h2><p></p>
+<button id="resume">חזרה למשחק</button><button id="restart">משחק חדש</button>
+</dialog>
+<script src="play.js"></script>
+</html>
