@@ -13,9 +13,9 @@ const routes=centers.map(([x,y],i)=>{
   if(i===4 || i===5) return [from,[x,y],[bend-side*20,y],[bend,y+10],[bend,y+40],[bend-side*20,y+50],to];
   return [from,[x,y-25],[x+side*19,y-15],[x+side*23,y],[x+side*19,y+15],[x,y+25],to];
 });
-const targets=[.42,.33,.5,.38,.58,.45,.55,.37,.5,.41];
+const targets=[.42,.33,.5,.38,.58,.45,.55,.37,.29,.41];
 const dialog = document.querySelector('dialog');
-let elapsed, remaining, score, stage, state, held, flight, notice, until;
+let loadedAt,elapsed, remaining, score, stage, state, held, flight, notice, until;
 let muted = false, sound, last = performance.now();
 function beep(freq, duration=.09, end=freq) {
   if (!sound || muted) return;
@@ -52,12 +52,14 @@ function update(){
   $('load').disabled = !['ready','next'].includes(state);
   $('hit').disabled = state !== 'aim';
   $('hit').classList.toggle('held',!!held);
+  $('skip').hidden=stage!==8 || state!=='aim';
   const margin = tolerance(stage);
   $('zone').style.left = (targets[stage]-margin)*100+'%';
   $('zone').style.width = 200*margin+'%';
   $('hint').textContent = elapsed < until ? notice :
     state === 'ready' ? 'לחצו על הכפתור האדום להוצאת כדור' :
     state === 'next' ? 'לחצו על הכפתור האדום לכדור הבא' :
+    state==='aim' && stage===8 ? 'ירוק לחור כשהוא קרוב • כחול לדילוג כשהוא רחוק' :
     flight?.detach ? 'הכדור בתנועה • המתינו לעצירה' :
     state === 'aim' ? 'טבעת ירוקה? לחצו על PUSH ושחררו בפס הירוק' : '';
 }
@@ -76,7 +78,7 @@ function pause(){
   held = null;
   update();
   dialog.querySelector('h2').textContent = 'Tricky Traps';
-  dialog.querySelector('p').textContent = 'נסו להביא חמישה כדורים ליעד תוך דקה. כשהטבעת ירוקה התחילו להחזיק את מקש PUSH כדי לצבור עוצמה. שחררו כשהסמן בפס הירוק והטבעת סביב הכדור ירוקה. מכה חלשה תחזיר את הכדור למקום. מכה חזקה מדי או פגיעה במכשול תעלה בכדור.';
+  dialog.querySelector('p').textContent = 'נסו להביא חמישה כדורים ליעד תוך דקה. כשהטבעת ירוקה התחילו להחזיק את מקש PUSH כדי לצבור עוצמה. שחררו כשהסמן בפס הירוק והטבעת סביב הכדור ירוקה. במתקן 9 כוונו לפס הירוק כשהחור קרוב, או לפס הכחול כשהוא רחוק. מכה חזקה מדי עלולה להוציא את הכדור מהמסלול.';
   $('resume').hidden = false;
   dialog.showModal();
 }
@@ -99,11 +101,12 @@ $('load').onclick = () => {
   enableSound();
   remaining--;
   stage = until = 0;
-  state = 'aim';
+  loadedAt=elapsed;
+  state='loading';
   beep(300,.16,700);
   update();
 };
-function tolerance(i){ return .23-i*.009; }
+function tolerance(i){ return i===8 ? .055 : .115; }
 function power(){ return held ? Math.min(1,(elapsed-held.start)/chargeTime) : 0; }
 function press(id){
   if (state!=='aim' || held || dialog.open) return;
@@ -141,15 +144,15 @@ window.onkeydown = e => {
 window.onkeyup = e => { if(e.code==='Space') release('key'); };
 window.onblur = () => { if(held) release(held.id,true); };
 function land(){
-  const {weak,strong,blocked} = flight;
-  flight = null;
-  state = 'aim';
-  if(blocked || strong){
-    state = 'next';
-    notice = blocked ? 'המכשול עצר את הכדור' : 'חזק מדי! הכדור יצא מהמסלול';
+  const {result}=flight;
+  flight=null;
+  state='aim';
+  if(result==='fall'){
+    state='next';
+    notice='הכדור נפל מהמסלול';
     beep(350,.35,62);
-  } else if(weak){
-    notice = 'חלש מדי • החזיקו קצת יותר';
+  }else if(result==='rebound'||result==='retry'){
+    notice=result==='rebound'?'הכדור חזר • נסו מכה חלשה יותר':'חלש מדי • החזיקו קצת יותר';
     beep(240,.15,130);
   } else if(stage===9){
     score++;
@@ -188,13 +191,17 @@ function obstacle(i,time){
       const angle=phase-2.1;
       return {angle,open:Math.sin(angle)<-.48};
     }
+    case 2: case 5: {
+      const {phase,travel}=cam(time,i===2?.35:.67);
+      return {travel,open:phase<snapStart && travel>.60};
+    }
     case 4: return {tilt,open:tilt>-.58};
     case 6: return {tilt,open:Math.abs(tilt)<.84};
     case 7: {
       const angle=2.2-.85*time;
       return {angle,open:Math.abs(Math.cos(angle))<.8};
     }
-    case 8: return {tilt,open:tilt<.55};
+
     case 9: {
       const angle=1.54+.6*time;
       return {angle,open:Math.abs(Math.sin(angle))>.66};
@@ -203,38 +210,89 @@ function obstacle(i,time){
   }
 }
 const chargeTime=.95;
-const approach=.18;
-function safeRelease(delay){
-  return obstacle(stage,motorTime+speed*(delay+approach)).open;
+const gravity=1150;
+
+const snapStart=.94;
+
+// A cam advances slowly and returns over the final 6% of a revolution.
+function cam(time,offset){
+  const phase=(time/cycle+offset)%1;
+  const travel=phase<snapStart ? phase/snapStart : (1-phase)/(1-snapStart);
+  return {phase,travel};
 }
-function readyToPress(){
-  const delay=chargeTime*targets[stage];
-  return safeRelease(delay-.07) && safeRelease(delay+.1) && safeRelease(delay+.29);
+function platform(time){
+  const {phase,travel}=cam(time,.12);
+  return {phase,x:204-49*travel};
+}
+function landing(i,force,at){
+  const [x,y]=stops[i];
+  const [mx]=centers[i];
+  const direction=Math.sign(mx-x);
+  const targetDistance=i===0 ? 41 : Math.abs(mx-x);
+  const reach=i===8 ? 4+130*force : targetDistance*force/targets[i];
+  // Resolve launch speed into horizontal and vertical components.
+  const slope=.68;
+  const vx=Math.sqrt(reach*gravity/(2*slope));
+  const vz=vx*slope;
+  const air=2*vz/gravity;
+  const contact=at+air*speed;
+  const trap=obstacle(i,contact);
+  const overrun=reach-targetDistance;
+  const skew=Math.sin(contact*2*Math.PI/cycle+i)*Math.max(0,overrun-10)*.6;
+  const shot={air,vx,vz,direction,bx:x+direction*reach,by:y+skew,contact};
+  if(i===8){
+    const {x:hole,phase}=platform(contact);
+    if(phase<snapStart && Math.abs(shot.bx-hole)<=12 && reach<59) return {...shot,result:'catch'};
+    if(reach>=98 && reach<=135 && hole>=178) return {...shot,result:'skip',by:y};
+    if(reach<14) return {...shot,result:'retry'};
+    return {...shot,result:'fall',by:y+(reach<80?13:skew)};
+  }
+  if(overrun < -21) return {...shot,result:'retry'};
+  if(i===0 && overrun>17 && overrun<42 && Math.abs(skew)<10) return {...shot,result:'rebound'};
+  if(Math.abs(skew)>10 || overrun>29 || !trap.open) return {...shot,result:'fall'};
+  return {...shot,result:'pass'};
+}
+function safeRelease(delay,force){
+  const shot=landing(stage,force,motorTime+speed*delay);
+  return ['pass','catch','skip'].includes(shot.result);
+}
+function readyToPress(force=targets[stage]){
+  const delay=chargeTime*force;
+  if(stage===8 && force<.5){
+    return safeRelease(delay+.05,force-.05) && safeRelease(delay+.31,force+.05);
+  }
+  return [-.06,.1,.29].every(delta=>safeRelease(delay+delta,force));
 }
 function ringIsGreen(){
   if(!held) return readyToPress();
-  const untilTarget=Math.max(0,(targets[stage]-power())*chargeTime);
-  return safeRelease(untilTarget);
+  const force=power();
+  if(stage===8 && force>.44) return safeRelease(0,force);
+  if(force>=targets[stage]-tolerance(stage)) return safeRelease(0,force);
+  return safeRelease((targets[stage]-force)*chargeTime,targets[stage]);
 }
 function makeFlight(force){
-  const distance=1+(force-targets[stage])*.92;
-  const weak=force<targets[stage]-tolerance(stage);
-  const strong=force>targets[stage]+tolerance(stage);
-  const blocked=!weak && !safeRelease(0);
-  const shot={start:elapsed,distance,weak,strong,blocked,duration:.6};
-  if(weak || strong || blocked || (stage!==3 && stage!==9)) return shot;
-
-  // Attach to the actual moving tip or upper pocket until it reaches the exit.
+  const shot=landing(stage,force,motorTime);
+  shot.start=elapsed;
+  shot.duration=shot.air+.38;
+  if(stage===0 && shot.result==='pass'){
+    shot.duration=shot.air+cycle/(4*speed)+.18;
+  }
+  if(shot.result==='catch'){
+    shot.detach=shot.air+(1-platform(shot.contact).phase)*cycle/speed;
+    shot.duration=shot.detach+.24;
+  }
+  if(shot.result!=='pass' || (stage!==3 && stage!==9)) return shot;
   const magnet=stage===3;
-  let angle=obstacle(stage,motorTime+approach*speed).angle;
+  let angle=obstacle(stage,shot.contact).angle;
   if(!magnet && Math.sin(angle)>0) angle+=Math.PI;
   shot.entry=Math.atan2(Math.sin(angle),Math.cos(angle));
   shot.rate=speed*(magnet?2*Math.PI/cycle:.6);
   shot.exit=magnet?Math.PI/2:2.78;
-  shot.detach=approach+(shot.exit-shot.entry)/shot.rate;
+  shot.detach=shot.air+(shot.exit-shot.entry)/shot.rate;
   shot.duration=shot.detach+(magnet ? .22 : .54);
   return shot;
 }
+
 function circle(x,y,r,color){
   c.beginPath();
   c.arc(x,y,r,0,2*Math.PI);
@@ -331,7 +389,7 @@ function board(){
     c.lineWidth=width;
     c.stroke(track);
   }
-  box(65,177,220,16,8,'#18191d');
+  box(65,175,244,20,8,'#18191d');
   box(72,180,207,3,1,'#414147');
   box(299,157,7,22,2,'#fa4822');
   for(const [x,y] of stops){
@@ -365,7 +423,7 @@ function controls(){
   const theta=-.3+elapsed/60*4.8;
   line([[213,77],[223,77],[223+31*Math.cos(theta),77+31*Math.sin(theta)]],4,'#ff4130');
   circle(215,77,9,'#ff4130');
-  const down=$('load').disabled?4:0;
+  const down=state==='loading'?4:0;
   raised(()=>box(281,100,53,36,4,'#ac1a10'));
   box(282,98+down,52,30,4,gradient(98,32,'#ff8982','#ff3127','#f21d13'));
   const push=held?6:0;
@@ -389,10 +447,15 @@ function plank(x,y,w,h){
 }
 function drawTrap(i){
   const [x,y]=centers[i];
-  const {angle,tilt}=obstacle(i,motorTime);
+  const trap=obstacle(i,motorTime);
+  const {angle,tilt}=trap;
   switch(i){
     case 0:
       plank(x-26,y-13,52,26);
+      for(let tooth=0;tooth<4;tooth++){
+        const angle=motorTime*2*Math.PI/cycle+tooth*Math.PI/2;
+        box(x+22*Math.cos(angle)-2,y+7*Math.sin(angle)-4,4,8,1,'#932914');
+      }
       box(x-5,y-18,10,36,2,'#39383a');
       break;
     case 1: case 7: case 9:
@@ -409,10 +472,14 @@ function drawTrap(i){
       });
       if(i===9) box(x-35,y+6,27,6,2,ink);
       break;
-    case 2:
+    case 2: {
+      const depth=(1-trap.travel)*17;
       box(x-47,y-10,94,20,2,'#35373b');
-      plank(x-13,y-12,26,24);
+      box(x-15,y-13,30,42,3,'#090a0d');
+      plank(x-13,y-12+depth,26,24);
+      box(x-13,y-12+depth,26,24,2,'rgba(0,0,0,'+depth/30+')');
       break;
+    }
     case 3:
       raised(()=>circle(x,y,22,'#e8ae00'));
       rotor(x,y,angle,()=>{
@@ -424,9 +491,15 @@ function drawTrap(i){
       plank(x-46,y-12,92,24);
       box(x+30,y-11,15,22,2,'rgba(255,255,255,'+(.24-.22*tilt)+')');
       break;
-    case 5:
-      plank(x-45,y-3,90,6);
+    case 5: {
+      const h=23*(1-trap.travel);
+      box(x-45,y-7,90,14,4,'#37363b');
+      for(let dx=-36;dx<=36;dx+=12){
+        shape([[x+dx-5,y+3],[x+dx,y+3-h],[x+dx+5,y+3]],'#f74324');
+        line([[x+dx-4,y+3],[x+dx,y+3-h]],1.5,'#ffc790');
+      }
       break;
+    }
     case 6:
       for(const side of [-1,1]){
         const left=side===-1?x-46:x+1;
@@ -435,16 +508,18 @@ function drawTrap(i){
         box(left,y-height/2,45,height,2,'rgba(255,255,255,'+(.16-.16*side*tilt)+')');
       }
       break;
-    case 8:
-      box(x,y-8,17-7*tilt,16,1,'#e5ddce');
-      plank(x-44,y-8,44,16);
-      plank(x-13,y-14,26,28);
-      circle(x, y, 6, ink);
+    case 8: {
+      const hole=platform(motorTime).x;
+      box(139,y-4,81,8,3,'#515156');
+      plank(hole-23,y-11,46,22);
+      circle(hole,y,9,'#f97c53');
+      circle(hole,y,7.5,'#08090c');
       break;
+    }
   }
 }
 function carriedPosition(t){
-  const {entry,rate,detach,duration}=flight;
+  const {entry,rate,detach,duration,air:approach}=flight;
   const [x,y]=centers[stage];
   const radius=stage===3?34:21;
   const angle=entry+rate*(Math.min(detach,Math.max(approach,t))-approach);
@@ -471,39 +546,74 @@ function drawBall(){
     chrome(x,y,8);
     return;
   }
-  const {start,blocked,weak,strong,distance}=flight;
+const {start,air,bx,by,result,duration,direction,vx,vz}=flight;
   const t=elapsed-start;
-  const route=routes[stage];
-  const [mx,my]=centers[stage];
-  let bx=x,by=y,scale=1;
-  if(flight.detach){
-    [bx,by]=carriedPosition(t);
-  }else if(blocked || weak || strong){
-    const travel=weak ? distance*.65 : strong&&!blocked ? 1.5 : 1;
-    const fraction=Math.min(1,t/.24)*travel;
-    const end=Math.max(0,(t-.24)/.36);
-    const k=weak?fraction*(1-end):fraction;
-    bx+=(mx-x)*k;
-    by+=(my-y)*k;
-    if(!weak) scale=Math.max(0,1-end);
-  }else{
-    const p=Math.min(1,t/.6)* (route.length-1);
-    const j=Math.min(route.length-2,Math.floor(p));
-    const [a,b]=route[j], [d,e]=route[j+1];
-    bx=a+(d-a)*(p-j);
-    by=b+(e-b)*(p-j);
+  const progress=Math.min(1,t/air);
+  let px=x+(bx-x)*progress,py=y+(by-y)*progress;
+  let height=Math.max(0,vz*t-gravity*t*t/2);
+  let scale=1;
+  const u=Math.max(0,(t-air)/(duration-air));
+  if(result==='pass' && flight.detach){
+    [px,py]=carriedPosition(t);
+  }else if(t>=air){
+    const [tx,ty]=stops[stage+1];
+    if(stage===0 && result==='pass'){
+      const turn=Math.min(1,(t-air)/(duration-air-.18));
+      const roll=Math.max(0,(t-duration+.18)/.18);
+      px=180+20*Math.cos(turn*Math.PI)+(bx-200)*(1-Math.min(1,turn*5))-41*roll;
+      py=230+6*Math.sin(turn*Math.PI);
+    }else if(result==='catch'){
+      if(t<flight.detach){
+        px=platform(motorTime).x;
+      }else{
+        const launch=(t-flight.detach)/.24;
+        px=204+(tx-204)*launch;
+        height=48*launch*(1-launch);
+      }
+    }else if(result==='fall'){
+      const lateral=by-y;
+      px+=direction*vx*.13*u;
+      py+=lateral*1.8*u;
+      scale=1-u*u;
+    }else if(result==='rebound'||result==='retry'){
+      const roll=u*(2-u);
+      px+=(x-bx)*roll;
+      py+=(y-by)*roll;
+      if(result==='rebound') height=58*u*(1-u);
+    }else if(result==='skip'){
+      px+=(tx-bx)*u;
+    }else{
+      const route=routes[stage];
+      const p=1+u*(route.length-2);
+      const j=Math.min(route.length-2,Math.floor(p));
+      const [a,b]=j===1?[bx,by]:route[j];
+      const [d,e]=route[j+1];
+      px=a+(d-a)*(p-j);
+      py=b+(e-b)*(p-j);
+    }
   }
-  const lift=Math.sin(Math.min(1,t/(flight.detach?approach:.32))*Math.PI)*distance;
-  circle(bx,by+4,7*scale,'#0009');
-  chrome(bx,by-9*lift,(8+2*lift)*scale);
+  circle(px,py+4,7*scale,'#0009');
+  chrome(px,py-height,(8+height*.09)*scale);
 }
+function magazine(){
+  const progress=state==='loading'?Math.min(1,(elapsed-loadedAt)/.46):1;
+  for(let i=0;i<remaining;i++) chrome(279-17*(i+1-progress),185,8);
+  if(state==='loading'){
+    const points=[[279,185],[302,185],[302,222],[290,230],stops[0]];
+    const p=progress*4;
+    const j=Math.min(3,Math.floor(p));
+    const [x,y]=points[j], [a,b]=points[j+1];
+    chrome(x+(a-x)*(p-j),y+(b-y)*(p-j),8);
+  }
+}
+
 function render(){
   c.clearRect(0,0,360,700);
   c.drawImage(background,0,0,360,700);
   controls();
   for(let i=0;i<10;i++) drawTrap(i);
-  for(let i=0;i<remaining;i++) chrome(50+i*17,618,8);
-  for(let i=0;i<5-remaining-score-Number(state==='aim'||state==='jump');i++) chrome(307-i*17,618,8);
+  magazine();
+  for(let i=0;i<5-remaining-score-Number(['loading','aim','jump'].includes(state));i++) chrome(307-i*17,618,8);
   for(let i=0;i<score;i++) chrome(109+i*17,564,8);
   if(state==='aim'||flight) drawBall();
   const glare=c.createLinearGradient(20,155,330,665);
@@ -522,11 +632,15 @@ function frame(now){
       elapsed+=dt;
       motorTime+=speed*dt;
       if(elapsed>=60) finish();
-      else if(flight && elapsed-flight.start>=flight.duration) land();
+      else if(state==='loading' && elapsed-loadedAt>=.46){
+        state='aim';
+        update();
+      }else if(flight && elapsed-flight.start>=flight.duration) land();
       else if(elapsed-dt<until && elapsed>=until) update();
       $('time').textContent=Math.max(0,Math.ceil(60-elapsed));
     }
     render();
+    if(stage===8) $('skip').style.opacity=(held?safeRelease(0,.85):readyToPress(.85))?'1':'.4';
     $('needle').style.left=power()*100+'%';
   }
   requestAnimationFrame(frame);

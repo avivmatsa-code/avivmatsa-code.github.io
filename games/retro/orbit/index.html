@@ -31,6 +31,7 @@ section button{position:absolute;touch-action:none}
 #hint{font-size:clamp(13px,3.8vw,16px);height:26px;line-height:26px}
 #meter{width:min(80%,340px);height:11px;background:#555;border-radius:8px;position:relative;direction:ltr}
 #zone{background:#25b590;position:absolute;inset-block:0}
+#skip{position:absolute;left:77%;width:16%;inset-block:0;background:#41bfff}
 #needle{position:absolute;width:5px;background:white;inset-block:-3px;border-radius:4px}
 dialog{background:#202123;color:white;border:3px solid #ffd124;border-radius:20px;width:min(90%,380px);line-height:1.6;text-align:center}
 dialog::backdrop{background:#000b}
@@ -56,10 +57,10 @@ dialog button{background:#ffce29;color:#151515;margin:6px;border-radius:8px;padd
 <button id="hit" aria-label="מכה"></button>
 </section>
 <div id="hint" role="status"></div>
-<div id="meter"><div id="zone"></div><div id="needle"></div></div>
+<div id="meter"><div id="zone"></div><div id="skip" hidden></div><div id="needle"></div></div>
 </main>
 <dialog><h2></h2><p></p>
 <button id="resume">חזרה למשחק</button><button id="restart">משחק חדש</button>
 </dialog>
-<script src="play.js?v=motion3"></script>
+<script src="play.js?v=throw4"></script>
 </html>
