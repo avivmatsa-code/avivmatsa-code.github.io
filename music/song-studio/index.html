@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="referrer" content="origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>לצד הקול · אולפן ליווי אישי</title>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
@@ -544,4 +545,6 @@ $('make').onclick=async()=>{lock(true);$('player').pause();
  $('details').textContent=styles[styleKey].name+' · '+meter+' · קצב משוער '+(fast-slow<4?Math.round((slow+fast)/2):slow+'–'+fast)+' פעימות בדקה · פתיח של '+plan.lead.toFixed(1)+' שניות';
  $('result').hidden=false;$('make').textContent='יצירת ליווי אחר';status('הגרסה מוכנה להאזנה')
  }catch(e){status(e.message||'יצירת הליווי נכשלה. נסו שוב.')}finally{lock(false)}};
-</script></html>
+</script>
+<script defer src="/analytics/consent-v1.js" data-ga-id="G-KR7HSB6NWF" data-root="/music/song-studio/" data-title="Audio Accompaniment Studio" data-language="he" data-cf-token="1a2aee9471fe43d6b9db43bc59f506eb"></script>
+</html>
